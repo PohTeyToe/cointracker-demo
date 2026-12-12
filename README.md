@@ -54,6 +54,8 @@ npx tsx harness/run.ts --lane payroll --runs 5  # lanes: payroll, brokerage-jan,
 npm run draft                                   # redraft the CPA request
 ```
 
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm test` and `npm run build` on every push. The page click-through (`npm run check`) needs a browser and a running preview, so it runs locally, not in CI.
+
 `CHROME_PATH` can point Playwright at an existing Chromium build. Deploys to Vercel as a static Vite app with no secrets (`vercel.json` rewrites `/sites/*`).
 
 ## Layout
