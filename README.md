@@ -41,7 +41,7 @@ Live: https://checklist-run.vercel.app. Source: https://github.com/PohTeyToe/coi
 ```bash
 npm install
 npm run dev            # http://localhost:5173 ; mock sites at /sites/payroll etc.
-npm test               # vitest, 31 tests: verifier on the real sample PDFs, review regressions, page state model, harness guard
+npm test               # vitest, 36 tests: verifier on the real sample PDFs, review regressions, page state model, harness guard
 npm run build && npx vite preview --port 11000
 CHROME_PATH=... npm run check   # clicks the whole page at 1360px and 390px against the preview, fails on console errors or overflow
 ```
