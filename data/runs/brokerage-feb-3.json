@@ -7,8 +7,8 @@
  "runIndex": 3,
  "goal": "Get Jo Ellery's Form 1099-B for tax year 2026 (it comes in the brokerage's consolidated 1099). An earlier run on Jan 20 found it was not posted yet.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:25:55.072Z",
- "totalMs": 14353,
+ "recordedAt": "2026-12-12T14:50:29.426Z",
+ "totalMs": 11176,
  "outcome": "fetched",
  "accepted": {
   "file": "Ferncastle_1099_2026.pdf",
@@ -47,6 +47,12 @@
      "detail": "ends 7731"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "Box 1d $38,412.55, Box 1e $31,207.10"
+    },
+    {
      "id": "second",
      "label": "Second source",
      "status": "pass",
@@ -60,6 +66,7 @@
    "formType": "1099-B",
    "taxYear": 2026,
    "corrected": false,
+   "correctedUnclear": false,
    "payer": "Ferncastle Brokerage LLC",
    "recipient": "Jo Ellery",
    "idLast4": "7731",
@@ -86,14 +93,14 @@
    "actor": "agent",
    "url": "/sites/brokerage",
    "shot": "/run/brokerage-feb-3/01.jpg",
-   "ms": 3665,
-   "modelMs": 2773,
-   "at": 4413,
+   "ms": 3231,
+   "modelMs": 2392,
+   "at": 3977,
    "action": {
     "type": "click",
     "ref": "e13"
    },
-   "why": "Tax Center should list tax documents like the 1099.",
+   "why": "Open the Tax Center to find the 1099 documents.",
    "result": "Clicked \"Tax Center\". Now at /sites/brokerage/tax-center.",
    "target": {
     "text": "Tax Center",
@@ -106,9 +113,9 @@
    "actor": "agent",
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-feb-3/02.jpg",
-   "ms": 3334,
-   "modelMs": 2288,
-   "at": 7753,
+   "ms": 3467,
+   "modelMs": 2634,
+   "at": 7451,
    "action": {
     "type": "download",
     "ref": "e44"
@@ -157,6 +164,12 @@
        "detail": "ends 7731"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1d $38,412.55, Box 1e $31,207.10"
+      },
+      {
        "id": "second",
        "label": "Second source",
        "status": "pass",
@@ -170,6 +183,7 @@
      "formType": "1099-B",
      "taxYear": 2026,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Ferncastle Brokerage LLC",
      "recipient": "Jo Ellery",
      "idLast4": "7731",
@@ -189,8 +203,8 @@
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-feb-3/03.jpg",
    "ms": 2672,
-   "modelMs": 2526,
-   "at": 10438,
+   "modelMs": 2646,
+   "at": 10131,
    "action": {
     "type": "done"
    },

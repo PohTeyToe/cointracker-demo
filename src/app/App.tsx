@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './app.css';
 import {
-  allInVault, blocked, cardOf, DATES, dateUnlocked, docRow, finished, initialState, LANES, returnRow, RUNS,
+  advance, allInVault, atEnd, basisOpen, blocked, cardOf, DATES, dateUnlocked, docRow, done, initialState, LANES, returnRow, RUNS, today, withPos,
   type DateId, type LaneId, type State,
 } from './model';
 import { DOCS, HOUSEHOLD } from '../verifier/household';
@@ -14,19 +14,7 @@ import { Runs } from './Runs';
 import { Chip, type ChipKind } from './ui';
 
 const TICK_MS = 1300;
-
-function advance(p: State): State {
-  let changed = false;
-  const lanes = { ...p.lanes };
-  for (const l of LANES) {
-    const ls = lanes[l.id];
-    if (ls.started && !finished(p, l.id) && !blocked(p, l.id)) {
-      lanes[l.id] = { ...ls, pos: ls.pos + 1 };
-      changed = true;
-    }
-  }
-  return changed ? { ...p, lanes } : p;
-}
+export const REPO = 'https://github.com/PohTeyToe/cointracker-demo';
 
 const STATUS_KIND: Record<string, ChipKind> = {
   Done: 'done', 'To fetch': 'idle', Fetching: 'busy', 'Your turn': 'turn', Waiting: 'wait', Review: 'review',
@@ -37,13 +25,17 @@ const OWNER_KIND: Record<string, ChipKind> = { Household: 'household', Agent: 'a
 function nextHint(s: State): string {
   const jan = LANES.filter((l) => l.date === 'jan');
   if (!jan.some((l) => s.lanes[l.id].started)) return 'Press Run the checklist. Four sites, one agent, recorded beforehand.';
-  if (jan.some((l) => blocked(s, l.id))) return 'The payroll site wants a sign-in code. It is your turn in the payroll lane.';
-  if (!jan.every((l) => finished(s, l.id))) return 'The agent is working through the four sites.';
-  if (!s.lanes['brokerage-feb'].started) return 'Approve or decline the fetched files below. The brokerage form is not out yet: go to Feb 16.';
-  if (!finished(s, 'brokerage-feb')) return 'Feb 16: the retry is running.';
-  if (!allInVault(s)) return 'Approve the files waiting below. Once all four are in the Vault, the CPA prepares the return and Mar 3 unlocks.';
-  if (!s.lanes['brokerage-mar'].started) return 'All four forms are in. Go to Mar 3.';
-  if (!finished(s, 'brokerage-mar')) return 'Mar 3: the agent is checking the brokerage again.';
+  if (jan.some((l) => !done(s, l.id) && blocked(s, l.id))) return 'The payroll site wants you to sign in. It is your turn in the payroll lane.';
+  if (!jan.every((l) => done(s, l.id))) return s.playing ? 'The agent is working through the four sites.' : 'Paused. Press Resume, or step through a lane by hand.';
+  if (!s.lanes['brokerage-feb'].started) return 'Approve or decline the fetched files below. The brokerage form is not out yet: run Feb 16.';
+  if (!done(s, 'brokerage-feb')) return 'Feb 16: the retry is running.';
+  if (!allInVault(s)) return 'Approve the files waiting below. Once all four are in the Vault, the CPA can prepare the return.';
+  if (basisOpen(s))
+    return s.request === 'sent'
+      ? 'The CPA asked the household for purchase records. In the CPA view, mark the basis settled (simulated reply).'
+      : 'One thing left before the return: the blank 1099-DA basis. The CPA approves the drafted request in the CPA view.';
+  if (!s.lanes['brokerage-mar'].started) return 'The return is prepared. Run Mar 3.';
+  if (!done(s, 'brokerage-mar')) return 'Mar 3: the agent is checking the brokerage again.';
   if (cardOf(s, 'brokerage-mar') === 'pending') return 'A CORRECTED 1099 arrived. Compare it side by side below.';
   return 'That is the season. Try to break the verifier, or replay any of the recorded runs.';
 }
@@ -53,21 +45,24 @@ export default function App() {
   const runRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (!s.playing) return;
     const t = setInterval(() => set(advance), TICK_MS);
     return () => clearInterval(t);
-  }, []);
+  }, [s.playing]);
 
   const jumpToRun = () => setTimeout(() => runRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
   const start = (d: DateId) => {
     set((p) => {
-      const lanes = { ...p.lanes };
-      for (const l of LANES.filter((x) => x.date === d)) lanes[l.id] = { ...lanes[l.id], started: true, pos: 1, handedBack: false };
-      return { ...p, date: d, lanes, focus: LANES.find((x) => x.date === d)!.id as LaneId };
+      let q: State = { ...p, view: d, playing: true, focus: LANES.find((x) => x.date === d)!.id as LaneId };
+      for (const l of LANES.filter((x) => x.date === d)) q = { ...q, lanes: { ...q.lanes, [l.id]: withPos(q, l.id, 1) } };
+      return q;
     });
     jumpToRun();
   };
   const dateStarted = (d: DateId) => LANES.filter((l) => l.date === d).every((l) => s.lanes[l.id].started);
-  const cur = DATES.find((d) => d.id === s.date)!;
+  const view = DATES.find((d) => d.id === s.view)!;
+  const now = DATES.find((d) => d.id === today(s))!;
+  const anyMoving = LANES.some((l) => s.lanes[l.id].started && !atEnd(s, l.id) && !blocked(s, l.id));
   const ret = returnRow(s);
 
   return (
@@ -75,7 +70,7 @@ export default function App() {
       <header className="top">
         <span className="brand">Document run</span>
         <span className="by">
-          A demo by Abdallah Safi &middot; <a href="https://github.com/PohTeyToe">github.com/PohTeyToe</a>
+          A demo by Abdallah Safi &middot; <a href={REPO}>source on GitHub</a>
         </span>
       </header>
 
@@ -134,12 +129,13 @@ export default function App() {
             <p className="eyebrow">1 &middot; Household view</p>
             <h2 id="cl-h">{HOUSEHOLD.household}, 2026 filing track</h2>
           </div>
-          <nav className="dates" aria-label="Simulated date">
+          <nav className="dates" aria-label="Which run to show">
             {DATES.map((d) => {
               const open = dateUnlocked(s, d.id);
               return (
-                <button key={d.id} className={`date ${s.date === d.id ? 'is-on' : ''}`} disabled={!open} aria-current={s.date === d.id ? 'step' : undefined}
-                  onClick={() => set((p) => ({ ...p, date: d.id }))}>
+                <button key={d.id} className={`date ${s.view === d.id ? 'is-on' : ''}`} disabled={!open} aria-pressed={s.view === d.id}
+                  title={open ? `Show the ${d.label} run` : d.id === 'feb' ? 'Finish the Jan 20 run first' : 'Unlocks once the return is prepared'}
+                  onClick={() => set((p) => ({ ...p, view: d.id }))}>
                   <b>{d.label}, 2027</b>
                   <span>{d.what}</span>
                 </button>
@@ -163,7 +159,6 @@ export default function App() {
                 <span className="row-name">{d.row}</span>
                 <Chip kind={OWNER_KIND[v.owner]}>{v.owner}</Chip>
                 <Chip kind={STATUS_KIND[v.status]}>{v.status}</Chip>
-                {v.extra && <Chip kind={STATUS_KIND[v.extra]}>{v.extra}</Chip>}
                 <span className="row-note">{v.note} <span className="muted">From {d.siteName} (mock).</span></span>
               </li>
             );
@@ -183,19 +178,27 @@ export default function App() {
         </ul>
         <p className="fine">
           Row names are quoted from Nino's public filing page, plus the exchange's 1099-DA. Owners and statuses follow the pattern in Nino's
-          public changelog (task owners in v1.54). Simulated date: {cur.label}, 2027.
+          public changelog (task owners in v1.54). Today in the simulation: {now.label}, 2027. The buttons above pick which run to show; they
+          don't move the clock back.
         </p>
       </section>
 
       <section className="panel" ref={runRef} aria-labelledby="run-h">
         <div className="panel-head">
           <div>
-            <p className="eyebrow">2 &middot; The run, {cur.label}</p>
-            <h2 id="run-h">{s.date === 'jan' ? 'Four sites, one agent' : s.date === 'feb' ? 'The retry the agent scheduled' : 'Checking again a month later'}</h2>
+            <p className="eyebrow">2 &middot; The run, {view.label}</p>
+            <h2 id="run-h">{s.view === 'jan' ? 'Four sites, one agent' : s.view === 'feb' ? 'The retry the agent scheduled' : 'Checking again a month later'}</h2>
           </div>
-          {s.date !== 'jan' && !dateStarted(s.date) && (
-            <button className="btn primary" onClick={() => start(s.date)}>Run on {cur.label}</button>
-          )}
+          <div className="run-ctl">
+            {s.view !== 'jan' && !dateStarted(s.view) && (
+              <button className="btn primary" onClick={() => start(s.view)}>Run on {view.label}</button>
+            )}
+            {dateStarted(s.view) && (s.playing ? (
+              <button className="btn" onClick={() => set((p) => ({ ...p, playing: false }))}>Pause</button>
+            ) : anyMoving ? (
+              <button className="btn" onClick={() => set((p) => ({ ...p, playing: true }))}>Resume</button>
+            ) : null)}
+          </div>
         </div>
         <Replay s={s} set={set} />
       </section>
@@ -249,6 +252,41 @@ export default function App() {
             </ul>
           </div>
         </div>
+        <div className="how-cols">
+          <div>
+            <h3>If this were real: my plan, not a claim about how Nino works</h3>
+            <ul>
+              <li>
+                <b>Where the browser lives.</b> A remote browser per household, run on our side and streamed to their screen. They sign in
+                there themselves; the agent drives the same session afterwards and never sees the password.
+              </li>
+              <li>
+                <b>Next season.</b> Keep that site's session (cookies, remembered device) encrypted per household, so the Feb 16 retry starts
+                signed in. When the site expires it, the run stops on the same "Your turn" card.
+              </li>
+              <li>
+                <b>What breaks first.</b> Sign-in walls (device checks, captchas, sessions that expire in days), then page changes. Neither
+                can make a wrong file land: the verifier, not the agent, decides what reaches the approval card.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Changed after review (Dec 12, 2026)</h3>
+            <ul>
+              <li>
+                The verifier got stricter: it now needs each form's amounts, matches whole names, only accepts the printed CORRECTED mark,
+                and explains each blank basis from that sale's own fields. All 35 runs were recorded again with it. The tallies came out
+                the same.
+              </li>
+              <li>The return now waits on the CPA settling the 1099-DA basis, not only on four approvals.</li>
+              <li>
+                The CPA request was redrafted twice with a tighter prompt: the first draft offered a "just reply yes" shortcut, which is not
+                how basis gets supported, and the second said "a plain yes is not enough" because my prompt mentioned it.
+              </li>
+              <li>Replays and the date buttons no longer change what is in the Vault; playback can be paused.</li>
+            </ul>
+          </div>
+        </div>
         <h3>Sources</h3>
         <ul className="sources">
           {[...sources.nino, ...sources.irs].map((x) => (
@@ -261,7 +299,7 @@ export default function App() {
       </section>
 
       <footer className="foot">
-        Built by Abdallah Safi &middot; <a href="https://github.com/PohTeyToe">github.com/PohTeyToe</a> &middot; Not affiliated with Nino or
+        Built by Abdallah Safi &middot; <a href={REPO}>github.com/PohTeyToe/cointracker-demo</a> &middot; Not affiliated with Nino or
         CoinTracker. Every name, site and number in the household is made up.
       </footer>
     </div>

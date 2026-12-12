@@ -1,12 +1,12 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { blocked, finished, isHandover, LANES, laneById, runOf, RUNS, runSetOf, type LaneId, type State } from './model';
+import { atEnd, blocked, factRunOf, isHandover, LANES, laneById, runOf, RUNS, runSetOf, withPos, type LaneId, type State } from './model';
 import type { StepRecord } from './recording';
 import { Chip, CheckList, secs } from './ui';
 
 type Props = { s: State; set: Dispatch<SetStateAction<State>> };
 
 export function Replay({ s, set }: Props) {
-  const lanes = LANES.filter((l) => l.date === s.date);
+  const lanes = LANES.filter((l) => l.date === s.view);
   const focus = lanes.some((l) => l.id === s.focus) ? s.focus : lanes[0].id;
   return (
     <div className="replay">
@@ -22,10 +22,11 @@ export function Replay({ s, set }: Props) {
 
 function laneStatus(s: State, id: LaneId) {
   const ls = s.lanes[id];
-  const r = runOf(s, id);
   if (!ls.started) return <Chip kind="idle">Not run</Chip>;
   if (blocked(s, id)) return <Chip kind="turn">Your turn</Chip>;
-  if (!finished(s, id)) return <Chip kind="busy">Running</Chip>;
+  if (!ls.done) return <Chip kind="busy">{s.playing ? 'Running' : 'Paused'}</Chip>;
+  // Once a lane has run, its chip shows the fact, whatever step is on screen.
+  const r = factRunOf(s, id)!;
   if (r.outcome === 'waiting') return <Chip kind="wait">Waiting</Chip>;
   if (r.accepted?.verdict.outcome === 'needs-cpa') return <Chip kind="cpa">Needs CPA</Chip>;
   if (r.accepted) return <Chip kind="review">To review</Chip>;
@@ -80,15 +81,20 @@ function StepViewer({ id, s, set }: { id: LaneId; s: State; set: Props['set'] })
   if (!r) return <p className="muted">No recording for this lane.</p>;
   const idx = Math.max(0, Math.min(ls.pos, r.steps.length) - 1);
   const st = r.steps[idx];
+  // Choosing a recording plays it; stepping by hand pauses playback so the screen holds still.
   const pick = (o: { run?: number; variant?: boolean }) =>
-    set((p) => ({ ...p, lanes: { ...p.lanes, [id]: { ...p.lanes[id], ...o, run: o.run ?? 1, started: true, pos: 1, handedBack: false } } }));
-  const setPos = (pos: number) => set((p) => ({ ...p, lanes: { ...p.lanes, [id]: { ...p.lanes[id], started: true, pos } } }));
+    set((p) => {
+      const q = { ...p, lanes: { ...p.lanes, [id]: { ...p.lanes[id], ...o, run: o.run ?? 1, handedBack: false } } };
+      return { ...q, playing: true, lanes: { ...q.lanes, [id]: withPos(q, id, 1) } };
+    });
+  const setPos = (pos: number) => set((p) => ({ ...p, playing: false, lanes: { ...p.lanes, [id]: withPos(p, id, pos) } }));
+  const fact = factRunOf(s, id);
 
   if (!ls.started)
     return (
       <div className="viewer viewer-empty">
         <p>
-          This lane hasn't run yet. Press <b>{s.date === 'jan' ? 'Run the checklist' : 'Run'}</b> above, or{' '}
+          This lane hasn't run yet. Press <b>{s.view === 'jan' ? 'Run the checklist' : 'Run'}</b> above, or{' '}
           <button className="linkish" onClick={() => setPos(1)}>step through it by hand</button>.
         </p>
       </div>
@@ -97,10 +103,10 @@ function StepViewer({ id, s, set }: { id: LaneId; s: State; set: Props['set'] })
   const turn = blocked(s, id);
   return (
     <div className="viewer">
-      <div className="shot">
+      <a className="shot" href={st.shot} target="_blank" rel="noreferrer" title="Open the screenshot full size">
         <img src={st.shot} alt={`Screenshot of the mock ${l.siteName} at ${st.url}, step ${st.n}`} width={1100} height={720} />
-        <span className="shot-tag">Mock site &middot; {st.url}</span>
-      </div>
+        <span className="shot-tag">Mock site &middot; {st.url} &middot; tap to enlarge</span>
+      </a>
       <div className="step">
         <div className="step-head">
           <span className="step-n">Step {st.n} of {r.steps.length}</span>
@@ -132,10 +138,10 @@ function StepViewer({ id, s, set }: { id: LaneId; s: State; set: Props['set'] })
           <div className="your-turn" role="status">
             <h4>Your turn</h4>
             <p>
-              {l.siteName} wants a password and a one-time code. The agent stopped and typed nothing. In a real product you would sign in
-              yourself in this browser, then hand it back.
+              {l.siteName} is asking you to sign in: a password on this screen, then a one-time code. The agent stopped and typed
+              nothing. In a real product you would sign in yourself in this browser, then hand it back.
             </p>
-            <button className="btn primary" onClick={() => set((p) => ({ ...p, lanes: { ...p.lanes, [id]: { ...p.lanes[id], handedBack: true } } }))}>
+            <button className="btn primary" onClick={() => set((p) => ({ ...p, playing: true, lanes: { ...p.lanes, [id]: { ...p.lanes[id], handedBack: true } } }))}>
               I signed in
             </button>
             <p className="fine">In the recording, the harness typed the mock sign-in for you, and it is labelled as such.</p>
@@ -150,10 +156,17 @@ function StepViewer({ id, s, set }: { id: LaneId; s: State; set: Props['set'] })
           )}
         </div>
 
-        {finished(s, id) && id === 'lender' && !ls.variant && (
+        {fact && (fact.runIndex !== r.runIndex || !!ls.variant !== !!ls.factVariant) && (
+          <p className="callout">
+            Replaying a different recording. The checklist and the Vault keep the result of the first one played (
+            {ls.factVariant ? 'harder page, ' : ''}run {fact.runIndex}).
+          </p>
+        )}
+
+        {atEnd(s, id) && id === 'lender' && !ls.variant && (
           <p className="callout">
             On this page the list shows when each 1098 was posted, and the agent took the 2026 one first in{' '}
-            {RUNS.lender.filter((x) => !x.steps.find((st) => st.download)?.download || x.steps.find((st) => st.download)!.download!.verdict.outcome !== 'reject').length} of{' '}
+            {RUNS.lender.filter((x) => x.steps.find((st) => st.download)?.download?.verdict.outcome !== 'reject').length} of{' '}
             {RUNS.lender.length} runs, so the verifier had nothing to catch.{' '}
             <button className="linkish" onClick={() => pick({ variant: true })}>Replay the harder page, where nothing tells the two apart</button>
           </p>

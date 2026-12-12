@@ -1,13 +1,15 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { cardOf, LANES, laneById, runOf, type CardState, type LaneId, type State } from './model';
-import { BOX_LABELS } from '../verifier/verify';
+import { cardOf, factRunOf, LANES, laneById, type CardState, type LaneId, type State } from './model';
+import { BOX_LABELS, GAP_TEXT } from '../verifier/verify';
 import { docById } from '../verifier/household';
 import { Chip, CheckList, usd } from './ui';
 
 type Props = { s: State; set: Dispatch<SetStateAction<State>> };
 
 export function Review({ s, set }: Props) {
+  // Waiting cards first; decided ones after, folded.
   const ids = LANES.filter((l) => cardOf(s, l.id)).map((l) => l.id);
+  ids.sort((a, b) => Number(cardOf(s, a) !== 'pending') - Number(cardOf(s, b) !== 'pending'));
   if (!ids.length)
     return <p className="empty">Nothing to review yet. Each file the agent fetches lands here, checked, and waits for your yes.</p>;
   return (
@@ -22,10 +24,11 @@ export function Review({ s, set }: Props) {
 const DECLINE_REASONS = ['Wrong person', 'Wrong year', 'Not the form I meant', 'Something else'];
 
 function Card({ id, s, set }: { id: LaneId; s: State; set: Props['set'] }) {
-  const r = runOf(s, id);
+  const r = factRunOf(s, id)!;
   const l = laneById(id);
   const c = cardOf(s, id)!;
   const [declining, setDeclining] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [why, setWhy] = useState('');
   if (!r.accepted) return null;
   const { verdict, form, file } = r.accepted;
@@ -40,6 +43,8 @@ function Card({ id, s, set }: { id: LaneId; s: State; set: Props['set'] }) {
   };
   const isChange = verdict.outcome === 'review-change';
   const second = verdict.checks.find((c) => c.id === 'second');
+  const decided = c !== 'pending';
+  const showBody = !decided || expanded;
 
   return (
     <article className={`card ${c === 'approved' ? 'is-approved' : ''}`} aria-label={`Approval card: ${doc.row}`}>
@@ -48,11 +53,20 @@ function Card({ id, s, set }: { id: LaneId; s: State; set: Props['set'] }) {
           <h3>{isChange ? 'CORRECTED 1099-B from your brokerage' : doc.row}</h3>
           <p className="muted">
             {file} &middot; fetched from {l.siteName} (mock) on {r.asof}
+            {decided && (
+              <>
+                {' '}&middot;{' '}
+                <button className="linkish" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+                  {expanded ? 'Hide details' : 'Show details'}
+                </button>
+              </>
+            )}
           </p>
         </div>
         {c === 'approved' ? <Chip kind="done">In Vault</Chip> : typeof c === 'object' ? <Chip kind="fail">Declined</Chip> : verdict.outcome === 'needs-cpa' ? <Chip kind="cpa">Needs CPA</Chip> : <Chip kind="review">Waiting for you</Chip>}
       </header>
 
+      {showBody && (
       <div className="card-body">
         <figure className="card-shot">
           <a href={dlStep.shot} target="_blank" rel="noreferrer">
@@ -103,9 +117,9 @@ function Card({ id, s, set }: { id: LaneId; s: State; set: Props['set'] }) {
 
           {verdict.basisGaps.length > 0 && (
             <table className="gaps">
-              <caption>Basis left blank on the 1099-DA, with the CoinTracker report figure beside it (mock)</caption>
+              <caption>Basis left blank on the 1099-DA, with the CoinTracker report figure beside it (mock). The figure is for the CPA, not used.</caption>
               <thead>
-                <tr><th>Sale</th><th>Bought</th><th>Proceeds</th><th>Basis on 1099-DA</th><th>CoinTracker report</th></tr>
+                <tr><th>Sale</th><th>Bought</th><th>Proceeds</th><th>Basis on 1099-DA</th><th>CoinTracker report</th><th>Why blank</th></tr>
               </thead>
               <tbody>
                 {verdict.basisGaps.map((g, i) => (
@@ -115,6 +129,7 @@ function Card({ id, s, set }: { id: LaneId; s: State; set: Props['set'] }) {
                     <td>{usd(g.proceeds)}</td>
                     <td className="blank">blank</td>
                     <td>{g.report ? usd(g.report.basis) : 'not in report'}</td>
+                    <td className="why">{GAP_TEXT[g.why]}</td>
                   </tr>
                 ))}
               </tbody>
@@ -172,6 +187,7 @@ function Card({ id, s, set }: { id: LaneId; s: State; set: Props['set'] }) {
           {c === 'approved' && <p className="fine">Added to the Vault{isChange ? ' in place of the Feb 16 copy. The CPA sees the change.' : '.'}</p>}
         </div>
       </div>
+      )}
     </article>
   );
 }

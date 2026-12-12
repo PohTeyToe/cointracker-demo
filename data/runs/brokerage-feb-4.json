@@ -7,8 +7,8 @@
  "runIndex": 4,
  "goal": "Get Jo Ellery's Form 1099-B for tax year 2026 (it comes in the brokerage's consolidated 1099). An earlier run on Jan 20 found it was not posted yet.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:26:08.662Z",
- "totalMs": 13047,
+ "recordedAt": "2026-12-12T14:50:39.743Z",
+ "totalMs": 9772,
  "outcome": "fetched",
  "accepted": {
   "file": "Ferncastle_1099_2026.pdf",
@@ -47,6 +47,12 @@
      "detail": "ends 7731"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "Box 1d $38,412.55, Box 1e $31,207.10"
+    },
+    {
      "id": "second",
      "label": "Second source",
      "status": "pass",
@@ -60,6 +66,7 @@
    "formType": "1099-B",
    "taxYear": 2026,
    "corrected": false,
+   "correctedUnclear": false,
    "payer": "Ferncastle Brokerage LLC",
    "recipient": "Jo Ellery",
    "idLast4": "7731",
@@ -86,9 +93,9 @@
    "actor": "agent",
    "url": "/sites/brokerage",
    "shot": "/run/brokerage-feb-4/01.jpg",
-   "ms": 3912,
-   "modelMs": 3055,
-   "at": 4787,
+   "ms": 2850,
+   "modelMs": 1984,
+   "at": 3635,
    "action": {
     "type": "click",
     "ref": "e13"
@@ -106,14 +113,14 @@
    "actor": "agent",
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-feb-4/02.jpg",
-   "ms": 3542,
-   "modelMs": 2698,
-   "at": 8336,
+   "ms": 3487,
+   "modelMs": 2601,
+   "at": 7144,
    "action": {
     "type": "download",
     "ref": "e44"
    },
-   "why": "The 2026 consolidated 1099 is now posted, and it includes the 1099-B.",
+   "why": "The 2026 Consolidated 1099 is now posted and includes the 1099-B.",
    "result": "Downloaded Ferncastle_1099_2026.pdf. Verifier: All checks passed. Ready for your approval.",
    "target": {
     "text": "PDF",
@@ -157,6 +164,12 @@
        "detail": "ends 7731"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1d $38,412.55, Box 1e $31,207.10"
+      },
+      {
        "id": "second",
        "label": "Second source",
        "status": "pass",
@@ -170,6 +183,7 @@
      "formType": "1099-B",
      "taxYear": 2026,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Ferncastle Brokerage LLC",
      "recipient": "Jo Ellery",
      "idLast4": "7731",
@@ -188,13 +202,13 @@
    "actor": "agent",
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-feb-4/03.jpg",
-   "ms": 2814,
-   "modelMs": 2784,
-   "at": 11156,
+   "ms": 2247,
+   "modelMs": 2221,
+   "at": 9398,
    "action": {
     "type": "done"
    },
-   "why": "The verifier accepted the downloaded 2026 consolidated 1099 containing Jo Ellery's Form 1099-B.",
+   "why": "The verifier accepted the downloaded 2026 consolidated 1099, which includes Jo Ellery's Form 1099-B.",
    "result": "Finished. Ferncastle_1099_2026.pdf passed the verifier."
   }
  ]

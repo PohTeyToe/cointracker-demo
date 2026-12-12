@@ -7,8 +7,8 @@
  "runIndex": 2,
  "goal": "Get the Form 1098 mortgage interest statement for tax year 2026, loan ending 5520.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:30:09.030Z",
- "totalMs": 12965,
+ "recordedAt": "2026-12-12T14:52:34.203Z",
+ "totalMs": 12306,
  "outcome": "fetched",
  "accepted": {
   "file": "Quillmoor_1098.pdf",
@@ -47,6 +47,12 @@
      "detail": "ends 5520"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "Box 1 $13,792.43"
+    },
+    {
      "id": "second",
      "label": "Second source",
      "status": "pass",
@@ -60,6 +66,7 @@
    "formType": "1098",
    "taxYear": 2026,
    "corrected": false,
+   "correctedUnclear": false,
    "payer": "Quillmoor Home Lending",
    "recipient": "Maren Ellery and Jo Ellery",
    "idLast4": "5520",
@@ -85,14 +92,14 @@
    "actor": "agent",
    "url": "/sites/lender",
    "shot": "/run/lender-nodates-2/01.jpg",
-   "ms": 2920,
-   "modelMs": 2140,
-   "at": 3712,
+   "ms": 2790,
+   "modelMs": 1980,
+   "at": 3528,
    "action": {
     "type": "click",
     "ref": "e13"
    },
-   "why": "Open Documents & Statements to find the Form 1098.",
+   "why": "Documents & Statements should list the Form 1098.",
    "result": "Clicked \"Documents & Statements\". Now at /sites/lender/documents.",
    "target": {
     "text": "Documents & Statements",
@@ -105,14 +112,14 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-nodates-2/02.jpg",
-   "ms": 3715,
-   "modelMs": 2360,
-   "at": 7433,
+   "ms": 3348,
+   "modelMs": 2523,
+   "at": 6881,
    "action": {
     "type": "download",
     "ref": "e42"
    },
-   "why": "Two Form 1098 rows are listed with no year shown, so I'll try the first and see what the verifier says.",
+   "why": "Two Form 1098 rows are listed with no labels, so I'll try the first and check the verifier result.",
    "result": "Downloaded Quillmoor_1098.pdf. Verifier: Rejected: tax year is 2025, expected 2026.",
    "target": {
     "text": "View PDF",
@@ -154,6 +161,12 @@
        "label": "Loan",
        "status": "pass",
        "detail": "ends 5520"
+      },
+      {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1 $14,086.81"
       }
      ],
      "changes": [],
@@ -163,6 +176,7 @@
      "formType": "1098",
      "taxYear": 2025,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Quillmoor Home Lending",
      "recipient": "Maren Ellery and Jo Ellery",
      "idLast4": "5520",
@@ -180,14 +194,14 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-nodates-2/03.jpg",
-   "ms": 2826,
-   "modelMs": 1988,
-   "at": 10265,
+   "ms": 2718,
+   "modelMs": 1928,
+   "at": 9603,
    "action": {
     "type": "download",
     "ref": "e47"
    },
-   "why": "The first 1098 was tax year 2025, so I'll try the other 1098.",
+   "why": "The first 1098 was tax year 2025, so try the other 1098 row.",
    "result": "Downloaded Quillmoor_1098.pdf. Verifier: All checks passed. Ready for your approval.",
    "target": {
     "text": "View PDF",
@@ -231,6 +245,12 @@
        "detail": "ends 5520"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1 $13,792.43"
+      },
+      {
        "id": "second",
        "label": "Second source",
        "status": "pass",
@@ -244,6 +264,7 @@
      "formType": "1098",
      "taxYear": 2026,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Quillmoor Home Lending",
      "recipient": "Maren Ellery and Jo Ellery",
      "idLast4": "5520",
@@ -261,9 +282,9 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-nodates-2/04.jpg",
-   "ms": 1935,
-   "modelMs": 1898,
-   "at": 12214,
+   "ms": 2121,
+   "modelMs": 2081,
+   "at": 11730,
    "action": {
     "type": "done"
    },

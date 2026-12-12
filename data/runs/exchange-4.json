@@ -7,8 +7,8 @@
  "runIndex": 4,
  "goal": "Get Jo Ellery's Form 1099-DA for tax year 2026 from the crypto exchange.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:27:07.120Z",
- "totalMs": 12072,
+ "recordedAt": "2026-12-12T14:51:26.577Z",
+ "totalMs": 10780,
  "outcome": "fetched",
  "accepted": {
   "file": "brindlecoin_1099-DA_2026.pdf",
@@ -47,10 +47,16 @@
      "detail": "ends 2087"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "4 sales, adding up to the $21,843.75 total"
+    },
+    {
      "id": "basis",
      "label": "Cost basis reported",
      "status": "flag",
-     "detail": "Blank on 2 of 4 sales (bought before 2026, box 9 noncovered). 2 reported."
+     "detail": "Blank on 2 of 4 sales, reported on 2. 2 bought before 2026 and marked noncovered (box 9), so the broker did not have to report basis."
     }
    ],
    "changes": [],
@@ -65,7 +71,8 @@
       "units": 0.12,
       "acquired": "03/14/2021",
       "basis": 6912.4
-     }
+     },
+     "why": "noncovered-pre2026"
     },
     {
      "asset": "ETH",
@@ -77,7 +84,8 @@
       "units": 2.5,
       "acquired": "11/08/2022",
       "basis": 3118.75
-     }
+     },
+     "why": "noncovered-pre2026"
     }
    ]
   },
@@ -85,6 +93,7 @@
    "formType": "1099-DA",
    "taxYear": 2026,
    "corrected": false,
+   "correctedUnclear": false,
    "payer": "Brindlecoin Exchange, Inc.",
    "recipient": "Jo Ellery",
    "idLast4": "2087",
@@ -146,14 +155,14 @@
    "actor": "agent",
    "url": "/sites/exchange",
    "shot": "/run/exchange-4/01.jpg",
-   "ms": 3091,
-   "modelMs": 2183,
-   "at": 3808,
+   "ms": 3569,
+   "modelMs": 2746,
+   "at": 4477,
    "action": {
     "type": "click",
     "ref": "e12"
    },
-   "why": "Open the Taxes page to find the 1099-DA.",
+   "why": "Taxes page likely has the 1099-DA.",
    "result": "Clicked \"Taxes\". Now at /sites/exchange/taxes.",
    "target": {
     "text": "Taxes",
@@ -166,9 +175,9 @@
    "actor": "agent",
    "url": "/sites/exchange/taxes",
    "shot": "/run/exchange-4/02.jpg",
-   "ms": 3213,
-   "modelMs": 2361,
-   "at": 7027,
+   "ms": 2807,
+   "modelMs": 2018,
+   "at": 7290,
    "action": {
     "type": "download",
     "ref": "e24"
@@ -217,10 +226,16 @@
        "detail": "ends 2087"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "4 sales, adding up to the $21,843.75 total"
+      },
+      {
        "id": "basis",
        "label": "Cost basis reported",
        "status": "flag",
-       "detail": "Blank on 2 of 4 sales (bought before 2026, box 9 noncovered). 2 reported."
+       "detail": "Blank on 2 of 4 sales, reported on 2. 2 bought before 2026 and marked noncovered (box 9), so the broker did not have to report basis."
       }
      ],
      "changes": [],
@@ -235,7 +250,8 @@
         "units": 0.12,
         "acquired": "03/14/2021",
         "basis": 6912.4
-       }
+       },
+       "why": "noncovered-pre2026"
       },
       {
        "asset": "ETH",
@@ -247,7 +263,8 @@
         "units": 2.5,
         "acquired": "11/08/2022",
         "basis": 3118.75
-       }
+       },
+       "why": "noncovered-pre2026"
       }
      ]
     },
@@ -255,6 +272,7 @@
      "formType": "1099-DA",
      "taxYear": 2026,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Brindlecoin Exchange, Inc.",
      "recipient": "Jo Ellery",
      "idLast4": "2087",
@@ -308,13 +326,13 @@
    "actor": "agent",
    "url": "/sites/exchange/taxes",
    "shot": "/run/exchange-4/03.jpg",
-   "ms": 2541,
-   "modelMs": 2510,
-   "at": 9573,
+   "ms": 2799,
+   "modelMs": 2598,
+   "at": 10095,
    "action": {
     "type": "done"
    },
-   "why": "The verifier accepted the 2026 Form 1099-DA for Jo Ellery.",
+   "why": "The verifier accepted the downloaded 2026 Form 1099-DA for Jo Ellery.",
    "result": "Finished. brindlecoin_1099-DA_2026.pdf passed the verifier."
   }
  ]

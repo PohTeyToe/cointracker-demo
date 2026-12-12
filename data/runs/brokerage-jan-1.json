@@ -7,8 +7,8 @@
  "runIndex": 1,
  "goal": "Get Jo Ellery's Form 1099-B for tax year 2026 (it comes in the brokerage's consolidated 1099).",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:25:24.686Z",
- "totalMs": 13583,
+ "recordedAt": "2026-12-12T14:50:00.494Z",
+ "totalMs": 8544,
  "outcome": "waiting",
  "retryOn": "2027-02-16",
  "accepted": null,
@@ -26,9 +26,9 @@
    "actor": "agent",
    "url": "/sites/brokerage",
    "shot": "/run/brokerage-jan-1/01.jpg",
-   "ms": 4349,
-   "modelMs": 3352,
-   "at": 6058,
+   "ms": 3645,
+   "modelMs": 2575,
+   "at": 4559,
    "action": {
     "type": "click",
     "ref": "e13"
@@ -46,14 +46,14 @@
    "actor": "agent",
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-jan-1/02.jpg",
-   "ms": 2800,
-   "modelMs": 2744,
-   "at": 8865,
+   "ms": 3045,
+   "modelMs": 2975,
+   "at": 7609,
    "action": {
     "type": "wait",
     "retryOn": "2027-02-16"
    },
-   "why": "2026 tax documents are expected to post February 16, 2027; only the 2025 form is available now.",
+   "why": "2026 tax documents are expected to post February 16, 2027.",
    "result": "Waiting. Retry on 2027-02-16."
   }
  ]

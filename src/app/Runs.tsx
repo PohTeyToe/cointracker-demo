@@ -1,6 +1,6 @@
 // Every recorded run, with the real tally per site. Nothing here is picked or tuned after the fact.
 import type { Dispatch, SetStateAction } from 'react';
-import { dateUnlocked, LANES, RUNS, type LaneId, type RunSet, type State } from './model';
+import { dateUnlocked, LANES, RUNS, withPos, type LaneId, type RunSet, type State } from './model';
 import type { RunRecord } from './recording';
 import { secs } from './ui';
 
@@ -46,12 +46,10 @@ function tally(set: RunSet, runs: RunRecord[]): string {
 export function Runs({ s, set, jump }: Props) {
   const replay = (lane: LaneId, run: number, variant?: boolean) => {
     const date = LANES.find((l) => l.id === lane)!.date;
-    set((p) => ({
-      ...p,
-      date,
-      focus: lane,
-      lanes: { ...p.lanes, [lane]: { ...p.lanes[lane], run, variant: lane === 'lender' ? !!variant : p.lanes[lane].variant, started: true, pos: 1, handedBack: false } },
-    }));
+    set((p) => {
+      const q = { ...p, view: date, focus: lane, lanes: { ...p.lanes, [lane]: { ...p.lanes[lane], run, variant: lane === 'lender' ? !!variant : p.lanes[lane].variant, handedBack: false } } };
+      return { ...q, playing: true, lanes: { ...q.lanes, [lane]: withPos(q, lane, 1) } };
+    });
     jump();
   };
   const model = Object.values(RUNS).flat()[0]?.model ?? 'unknown';
@@ -72,7 +70,7 @@ export function Runs({ s, set, jump }: Props) {
               <summary>The {runs.length} runs</summary>
               <table>
               <thead>
-                <tr><th>Run</th><th>Outcome</th><th>Steps</th><th>Time</th><th>Rejected files</th><th></th></tr>
+                <tr><th>Run</th><th>Outcome</th><th>Steps</th><th>Time</th><th className="narrow-hide">Rejected files</th><th></th></tr>
               </thead>
               <tbody>
                 {runs.map((r) => (
@@ -81,7 +79,7 @@ export function Runs({ s, set, jump }: Props) {
                     <td>{r.outcome === 'waiting' ? `waiting until ${r.retryOn}` : r.outcome}</td>
                     <td>{r.steps.length}</td>
                     <td>{secs(r.totalMs)}</td>
-                    <td>{r.counts.rejectedDownloads}</td>
+                    <td className="narrow-hide">{r.counts.rejectedDownloads}</td>
                     <td>
                       {open ? (
                         <button className="linkish" onClick={() => replay(lane, r.runIndex, variant)}>Replay</button>

@@ -23,13 +23,13 @@ const facts = v.basisGaps.map((g) => ({
 const prompt = `Draft a short message from a household's CPA team to the household (Jo Ellery). It goes out only after the CPA approves it.
 
 Facts (all fictional, for a demo):
-- Jo's 2026 Form 1099-DA from Brindlecoin leaves cost basis blank on these sales, because the coins were bought before 2026 (box 9, noncovered):
+- Jo's 2026 Form 1099-DA from Brindlecoin leaves cost basis blank on these sales. The coins were bought before 2026, so they are noncovered (box 9) and the broker did not have to report basis:
 ${JSON.stringify(facts, null, 2)}
-- The household's CoinTracker report has a basis figure for each lot (coinTrackerReportBasis).
+- The household's CoinTracker report, attached to the household's checklist, lists a cost basis for each of these lots (coinTrackerReportBasis).
 
-Ask Jo for one thing: records that show what was paid for those coins and when (exchange purchase history or statements), or a yes that the CoinTracker figures came from complete wallet and exchange history. Say why in one sentence. List the two sales.
+What the CPA needs: support for the cost basis of each lot. Ask Jo for the purchase records for each lot: the exchange's trade confirmations or account statements showing the purchase date, the amount of coin bought, and the price paid including fees. Also ask Jo to confirm that the two lots in the attached CoinTracker report are those purchases, and that coins moved between wallets were not counted twice. Do not offer a reply-yes shortcut, and do not mention one. Say why in one sentence. List the two sales with the report figure for each.
 
-Rules: plain, warm, short (under 110 words). No tax advice, no estimate of tax owed, no numbers other than the ones above. No em dashes. No greeting fluff. Sign off as "Your CPA team". Output only the message text.`;
+Rules: plain, warm, short (under 130 words). No tax advice, no estimate of tax owed, no numbers other than the ones above. No em dashes or en dashes. No greeting fluff. Sign off as "Your CPA team". Output only the message text.`;
 
 const out = execFileSync(
   'claude',

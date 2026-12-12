@@ -11,17 +11,32 @@ async function flow(page: Page) {
   await page.goto(BASE);
   await page.getByRole('button', { name: 'Run the checklist' }).click();
   await page.getByRole('button', { name: 'I signed in' }).click({ timeout: 20000 });
+  // Stepping back by hand pauses playback, so the step on screen holds still.
+  const stepN = page.locator('.step-n');
+  await page.waitForFunction(() => /^Step [3-6]/.test(document.querySelector('.step-n')?.textContent ?? ''), null, { timeout: 20000 });
+  await page.locator('.step-nav').getByRole('button', { name: 'Back' }).click();
+  const held = await stepN.textContent();
+  await page.waitForTimeout(3000);
+  if ((await stepN.textContent()) !== held) throw new Error(`Back did not hold: ${held} became ${await stepN.textContent()}`);
+  await page.getByRole('button', { name: 'Resume' }).click();
   await page.waitForFunction(() => document.querySelector('.hint')?.textContent?.startsWith('Approve or decline'), null, { timeout: 30000 });
   for (const n of ['W-2 from your employer', 'Form 1098 from your lender', '1099-DA from your crypto exchange'])
     await card(n).getByRole('button', { name: 'Approve', exact: true }).click();
   await page.getByRole('button', { name: /Feb 16, 2027/ }).click();
   await page.getByRole('button', { name: 'Run on Feb 16' }).click();
   await card('1099-B from your brokerage').getByRole('button', { name: 'Approve', exact: true }).click({ timeout: 20000 });
+  // Four approvals are not enough: the exchange basis is still open until the CPA settles it.
+  if (await page.getByRole('button', { name: /Mar 3, 2027/ }).isEnabled()) throw new Error('Mar 3 opened before the basis was settled');
+  await page.getByRole('button', { name: 'Approve and send' }).click();
+  await page.getByRole('button', { name: 'Records received: mark basis settled' }).click();
+  await page.locator('.row-return .chip', { hasText: 'Prepared' }).waitFor();
   await page.getByRole('button', { name: /Mar 3, 2027/ }).click();
   await page.getByRole('button', { name: 'Run on Mar 3' }).click();
   await page.getByRole('button', { name: 'Approve the swap' }).click({ timeout: 20000 });
   await page.locator('.row-return .chip', { hasText: 'Stale' }).waitFor();
-  await page.getByRole('button', { name: 'Approve and send' }).click();
+  // Replaying an older recording must not undo the Vault: the return stays Stale.
+  await page.getByRole('button', { name: /Jan 20, 2027/ }).click();
+  await page.locator('.row-return .chip', { hasText: 'Stale' }).waitFor();
   await page.getByRole('button', { name: /Last year's 1098/ }).click();
   await page.locator('.breakit-out .verdict', { hasText: 'tax year' }).waitFor();
   await page.getByRole('button', { name: /no CORRECTED mark/ }).click();

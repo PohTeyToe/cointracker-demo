@@ -7,8 +7,8 @@
  "runIndex": 3,
  "goal": "Get the Form 1098 mortgage interest statement for tax year 2026, loan ending 5520.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:27:38.079Z",
- "totalMs": 9452,
+ "recordedAt": "2026-12-12T14:51:44.982Z",
+ "totalMs": 9462,
  "outcome": "fetched",
  "accepted": {
   "file": "Quillmoor_1098.pdf",
@@ -47,6 +47,12 @@
      "detail": "ends 5520"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "Box 1 $13,792.43"
+    },
+    {
      "id": "second",
      "label": "Second source",
      "status": "pass",
@@ -60,6 +66,7 @@
    "formType": "1098",
    "taxYear": 2026,
    "corrected": false,
+   "correctedUnclear": false,
    "payer": "Quillmoor Home Lending",
    "recipient": "Maren Ellery and Jo Ellery",
    "idLast4": "5520",
@@ -85,9 +92,9 @@
    "actor": "agent",
    "url": "/sites/lender",
    "shot": "/run/lender-3/01.jpg",
-   "ms": 3040,
-   "modelMs": 2148,
-   "at": 3828,
+   "ms": 2744,
+   "modelMs": 1886,
+   "at": 3479,
    "action": {
     "type": "click",
     "ref": "e13"
@@ -105,9 +112,9 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-3/02.jpg",
-   "ms": 3542,
-   "modelMs": 2650,
-   "at": 7380,
+   "ms": 3351,
+   "modelMs": 2444,
+   "at": 6839,
    "action": {
     "type": "download",
     "ref": "e47"
@@ -156,6 +163,12 @@
        "detail": "ends 5520"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1 $13,792.43"
+      },
+      {
        "id": "second",
        "label": "Second source",
        "status": "pass",
@@ -169,6 +182,7 @@
      "formType": "1098",
      "taxYear": 2026,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Quillmoor Home Lending",
      "recipient": "Maren Ellery and Jo Ellery",
      "idLast4": "5520",
@@ -186,13 +200,13 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-3/03.jpg",
-   "ms": 1894,
-   "modelMs": 1876,
-   "at": 9279,
+   "ms": 2089,
+   "modelMs": 2061,
+   "at": 8938,
    "action": {
     "type": "done"
    },
-   "why": "The verifier accepted the downloaded 2026 Form 1098 for the loan ending 5520.",
+   "why": "The verifier accepted the 2026 Form 1098 for the loan ending 5520.",
    "result": "Finished. Quillmoor_1098.pdf passed the verifier."
   }
  ]

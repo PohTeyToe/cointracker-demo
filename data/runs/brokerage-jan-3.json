@@ -7,8 +7,8 @@
  "runIndex": 3,
  "goal": "Get Jo Ellery's Form 1099-B for tax year 2026 (it comes in the brokerage's consolidated 1099).",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:25:46.940Z",
- "totalMs": 8209,
+ "recordedAt": "2026-12-12T14:50:23.214Z",
+ "totalMs": 9468,
  "outcome": "waiting",
  "retryOn": "2027-02-16",
  "accepted": null,
@@ -26,14 +26,14 @@
    "actor": "agent",
    "url": "/sites/brokerage",
    "shot": "/run/brokerage-jan-3/01.jpg",
-   "ms": 3174,
-   "modelMs": 2300,
-   "at": 3999,
+   "ms": 3696,
+   "modelMs": 2792,
+   "at": 5088,
    "action": {
     "type": "click",
     "ref": "e13"
    },
-   "why": "Tax Center should list tax forms like the consolidated 1099.",
+   "why": "Tax Center should list the 1099 forms.",
    "result": "Clicked \"Tax Center\". Now at /sites/brokerage/tax-center.",
    "target": {
     "text": "Tax Center",
@@ -46,9 +46,9 @@
    "actor": "agent",
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-jan-3/02.jpg",
-   "ms": 2909,
-   "modelMs": 2819,
-   "at": 6911,
+   "ms": 2461,
+   "modelMs": 2427,
+   "at": 7562,
    "action": {
     "type": "wait",
     "retryOn": "2027-02-16"

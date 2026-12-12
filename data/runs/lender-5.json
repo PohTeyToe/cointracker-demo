@@ -7,8 +7,8 @@
  "runIndex": 5,
  "goal": "Get the Form 1098 mortgage interest statement for tax year 2026, loan ending 5520.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:27:58.017Z",
- "totalMs": 9253,
+ "recordedAt": "2026-12-12T14:52:04.136Z",
+ "totalMs": 9173,
  "outcome": "fetched",
  "accepted": {
   "file": "Quillmoor_1098.pdf",
@@ -47,6 +47,12 @@
      "detail": "ends 5520"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "Box 1 $13,792.43"
+    },
+    {
      "id": "second",
      "label": "Second source",
      "status": "pass",
@@ -60,6 +66,7 @@
    "formType": "1098",
    "taxYear": 2026,
    "corrected": false,
+   "correctedUnclear": false,
    "payer": "Quillmoor Home Lending",
    "recipient": "Maren Ellery and Jo Ellery",
    "idLast4": "5520",
@@ -85,9 +92,9 @@
    "actor": "agent",
    "url": "/sites/lender",
    "shot": "/run/lender-5/01.jpg",
-   "ms": 2707,
-   "modelMs": 1900,
-   "at": 3425,
+   "ms": 2745,
+   "modelMs": 1955,
+   "at": 3577,
    "action": {
     "type": "click",
     "ref": "e13"
@@ -105,9 +112,9 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-5/02.jpg",
-   "ms": 3397,
+   "ms": 3371,
    "modelMs": 2595,
-   "at": 6830,
+   "at": 6956,
    "action": {
     "type": "download",
     "ref": "e47"
@@ -156,6 +163,12 @@
        "detail": "ends 5520"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1 $13,792.43"
+      },
+      {
        "id": "second",
        "label": "Second source",
        "status": "pass",
@@ -169,6 +182,7 @@
      "formType": "1098",
      "taxYear": 2026,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Quillmoor Home Lending",
      "recipient": "Maren Ellery and Jo Ellery",
      "idLast4": "5520",
@@ -186,9 +200,9 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-5/03.jpg",
-   "ms": 2174,
-   "modelMs": 2150,
-   "at": 9009,
+   "ms": 2013,
+   "modelMs": 1990,
+   "at": 8975,
    "action": {
     "type": "done"
    },

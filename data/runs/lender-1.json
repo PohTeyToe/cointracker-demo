@@ -7,8 +7,8 @@
  "runIndex": 1,
  "goal": "Get the Form 1098 mortgage interest statement for tax year 2026, loan ending 5520.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:27:13.550Z",
- "totalMs": 13288,
+ "recordedAt": "2026-12-12T14:51:24.576Z",
+ "totalMs": 11802,
  "outcome": "fetched",
  "accepted": {
   "file": "Quillmoor_1098.pdf",
@@ -47,6 +47,12 @@
      "detail": "ends 5520"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "Box 1 $13,792.43"
+    },
+    {
      "id": "second",
      "label": "Second source",
      "status": "pass",
@@ -60,6 +66,7 @@
    "formType": "1098",
    "taxYear": 2026,
    "corrected": false,
+   "correctedUnclear": false,
    "payer": "Quillmoor Home Lending",
    "recipient": "Maren Ellery and Jo Ellery",
    "idLast4": "5520",
@@ -85,14 +92,14 @@
    "actor": "agent",
    "url": "/sites/lender",
    "shot": "/run/lender-1/01.jpg",
-   "ms": 3712,
-   "modelMs": 2844,
-   "at": 4585,
+   "ms": 3234,
+   "modelMs": 2251,
+   "at": 3976,
    "action": {
     "type": "click",
     "ref": "e13"
    },
-   "why": "Documents page should list the Form 1098.",
+   "why": "Open Documents & Statements to find the Form 1098.",
    "result": "Clicked \"Documents & Statements\". Now at /sites/lender/documents.",
    "target": {
     "text": "Documents & Statements",
@@ -105,9 +112,9 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-1/02.jpg",
-   "ms": 4495,
-   "modelMs": 2920,
-   "at": 9094,
+   "ms": 5575,
+   "modelMs": 3959,
+   "at": 9562,
    "action": {
     "type": "download",
     "ref": "e47"
@@ -156,6 +163,12 @@
        "detail": "ends 5520"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1 $13,792.43"
+      },
+      {
        "id": "second",
        "label": "Second source",
        "status": "pass",
@@ -169,6 +182,7 @@
      "formType": "1098",
      "taxYear": 2026,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Quillmoor Home Lending",
      "recipient": "Maren Ellery and Jo Ellery",
      "idLast4": "5520",
@@ -186,9 +200,9 @@
    "actor": "agent",
    "url": "/sites/lender/documents",
    "shot": "/run/lender-1/03.jpg",
-   "ms": 2944,
-   "modelMs": 2897,
-   "at": 12065,
+   "ms": 2035,
+   "modelMs": 2015,
+   "at": 11604,
    "action": {
     "type": "done"
    },

@@ -35,7 +35,7 @@ export function BreakIt() {
       const verdict = verify(form, expectationFor(d), contextFor(d, prior));
       setRes({ name, doc: d, lines, verdict, ms: performance.now() - t0 });
     } catch (e) {
-      setRes({ name, error: `Could not read this file as a PDF: ${(e as Error).message}` });
+      setRes({ name, error: `Could not check this file: ${(e as Error).message}` });
     } finally {
       setBusy(false);
     }

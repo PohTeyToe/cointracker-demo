@@ -7,8 +7,8 @@
  "runIndex": 1,
  "goal": "The household already approved Jo Ellery's 2026 Consolidated Form 1099 posted Feb 16, 2027. Check whether a new or corrected 2026 form has been posted since then, and fetch it if so.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:26:45.606Z",
- "totalMs": 14346,
+ "recordedAt": "2026-12-12T14:51:06.068Z",
+ "totalMs": 10862,
  "outcome": "fetched",
  "accepted": {
   "file": "Ferncastle_1099_2026_CORRECTED.pdf",
@@ -47,6 +47,12 @@
      "detail": "ends 7731"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "Box 1d $38,412.55, Box 1e $29,884.60"
+    },
+    {
      "id": "version",
      "label": "Against the approved copy",
      "status": "flag",
@@ -73,6 +79,7 @@
    "formType": "1099-B",
    "taxYear": 2026,
    "corrected": true,
+   "correctedUnclear": false,
    "payer": "Ferncastle Brokerage LLC",
    "recipient": "Jo Ellery",
    "idLast4": "7731",
@@ -99,14 +106,14 @@
    "actor": "agent",
    "url": "/sites/brokerage",
    "shot": "/run/brokerage-mar-1/01.jpg",
-   "ms": 4962,
-   "modelMs": 3401,
-   "at": 5863,
+   "ms": 3785,
+   "modelMs": 2931,
+   "at": 4535,
    "action": {
     "type": "click",
     "ref": "e13"
    },
-   "why": "Open the Tax Center to check for new or corrected 1099 forms.",
+   "why": "Open the Tax Center to look for 2026 tax forms.",
    "result": "Clicked \"Tax Center\". Now at /sites/brokerage/tax-center.",
    "target": {
     "text": "Tax Center",
@@ -119,14 +126,14 @@
    "actor": "agent",
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-mar-1/02.jpg",
-   "ms": 4120,
-   "modelMs": 2992,
-   "at": 10066,
+   "ms": 2869,
+   "modelMs": 1944,
+   "at": 7412,
    "action": {
     "type": "download",
     "ref": "e44"
    },
-   "why": "A corrected 2026 Form 1099 was posted 03/02/2027, after the approved one.",
+   "why": "A corrected 2026 Consolidated 1099 was posted 03/02/2027, after the approved one.",
    "result": "Downloaded Ferncastle_1099_2026_CORRECTED.pdf. Verifier: Corrected form: review what changed.",
    "target": {
     "text": "PDF",
@@ -170,6 +177,12 @@
        "detail": "ends 7731"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1d $38,412.55, Box 1e $29,884.60"
+      },
+      {
        "id": "version",
        "label": "Against the approved copy",
        "status": "flag",
@@ -196,6 +209,7 @@
      "formType": "1099-B",
      "taxYear": 2026,
      "corrected": true,
+     "correctedUnclear": false,
      "payer": "Ferncastle Brokerage LLC",
      "recipient": "Jo Ellery",
      "idLast4": "7731",
@@ -214,9 +228,9 @@
    "actor": "agent",
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-mar-1/03.jpg",
-   "ms": 3669,
-   "modelMs": 3620,
-   "at": 13767,
+   "ms": 2654,
+   "modelMs": 2602,
+   "at": 10078,
    "action": {
     "type": "done"
    },

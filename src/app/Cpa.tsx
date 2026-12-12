@@ -24,9 +24,12 @@ export function Cpa({ s, set }: Props) {
     const v = docRow(s, d.docId);
     let state: CpaState;
     let note = v.note;
-    if (v.extra === 'Needs CPA') {
+    if (v.status === 'Needs CPA') {
       state = 'Needs a person';
-      note = `${v.status === 'Done' ? 'In the Vault' : 'Fetched, waiting on household approval'}. Basis is blank on the sales of coins bought before 2026. Draft request below.`;
+      note = 'In the Vault. Basis is blank on sales of coins bought before 2026. Your OK is needed on the drafted request below.';
+    } else if (d.docId === '1099da' && v.status === 'Waiting') {
+      state = 'Waiting';
+      note = 'Request sent. Waiting on the household\u2019s purchase records.';
     } else if (v.status === 'Done') state = 'Done';
     else if (v.status === 'Waiting') {
       state = 'Waiting';
@@ -78,7 +81,7 @@ export function Cpa({ s, set }: Props) {
             </Chip>
           </header>
           <p className="fine">
-            Drafted by Claude ({request.by}) from the verifier's 1099-DA findings, generated once beforehand and saved. It goes to the
+            Drafted by Claude ({request.by}) from the verifier's 1099-DA findings, generated beforehand and saved, not live. It goes to the
             household only after the CPA approves it.
           </p>
           <blockquote className="draft-text">{request.text}</blockquote>
@@ -90,8 +93,25 @@ export function Cpa({ s, set }: Props) {
           ) : (
             <p className="fine">
               {s.request === 'sent' ? 'Marked as sent. Nothing leaves this page.' : 'Held. The household sees nothing.'}{' '}
-              <button className="linkish" onClick={() => set((p) => ({ ...p, request: 'draft' }))}>Undo</button>
+              {s.basis !== 'resolved' && (
+                <button className="linkish" onClick={() => set((p) => ({ ...p, request: 'draft' }))}>Undo</button>
+              )}
             </p>
+          )}
+          {s.request === 'sent' && (
+            s.basis === 'resolved' ? (
+              <p className="fine">Basis settled (simulated). The return can be prepared.</p>
+            ) : (
+              <div className="resolve">
+                <p className="fine">
+                  Simulated: in a real season this waits days on the household. Here you play the CPA receiving their purchase records
+                  and checking them against the report lots.
+                </p>
+                <button className="btn primary" onClick={() => set((p) => ({ ...p, basis: 'resolved' }))}>
+                  Records received: mark basis settled
+                </button>
+              </div>
+            )
           )}
         </article>
       ) : (

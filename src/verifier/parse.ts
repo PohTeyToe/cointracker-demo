@@ -17,6 +17,7 @@ export type ParsedForm = {
   formType: FormType | null;
   taxYear: number | null;
   corrected: boolean;
+  correctedUnclear: boolean; // "corrected" appears, but not as the mark
   payer: string | null;
   recipient: string | null;
   idLast4: string | null;
@@ -32,6 +33,7 @@ export function parseForm(lines: string[]): ParsedForm {
     formType: null,
     taxYear: null,
     corrected: false,
+    correctedUnclear: false,
     payer: null,
     recipient: null,
     idLast4: null,
@@ -50,7 +52,12 @@ export function parseForm(lines: string[]): ParsedForm {
     }
     let m: RegExpMatchArray | null;
     if (out.taxYear === null && (m = line.match(/^Tax year (\d{4})\b/))) out.taxYear = Number(m[1]);
-    if (/\bCORRECTED\b/.test(line)) out.corrected = true; // the printed mark, upper case
+    // The mark is a text run of its own that says exactly CORRECTED (the template prints it in a box).
+    // The word anywhere else ("This is NOT CORRECTED") is not the mark, and makes the file ambiguous.
+    if (/corrected/i.test(raw)) {
+      if (raw.split(/\s{2,}/).some((seg) => seg.trim() === 'CORRECTED')) out.corrected = true;
+      else out.correctedUnclear = true;
+    }
 
     if (!out.payer && (m = line.match(/^(Employer|Lender|Payer|Broker):\s*(.+)$/))) out.payer = m[2].trim();
     if (!out.recipient && (m = line.match(/^(Employee|Borrower|Borrowers|Recipient):\s*(.+)$/)))

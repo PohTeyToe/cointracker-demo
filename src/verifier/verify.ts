@@ -1,6 +1,6 @@
 // Plain-code checks on a fetched tax form. The recording harness ran exactly this module
 // on every download, and the page runs it again live in "Try to break it".
-import type { FormType, ParsedForm } from './parse';
+import type { DaRow, FormType, ParsedForm } from './parse';
 
 export type Expectation = {
   docId: string;
@@ -27,7 +27,20 @@ export type Check = { id: string; label: string; status: CheckStatus; detail: st
 export type Change = { box: string; label: string; before: number | null; after: number | null };
 export type Outcome = 'accept' | 'reject' | 'needs-cpa' | 'review-change';
 export type Verdict = { outcome: Outcome; headline: string; checks: Check[]; changes: Change[]; basisGaps: BasisGap[] };
-export type BasisGap = { asset: string; units: number; acquired: string; proceeds: number; report: ReportLot | null };
+export type GapWhy = 'noncovered-pre2026' | 'covered-missing' | 'inconsistent';
+export type BasisGap = { asset: string; units: number; acquired: string; proceeds: number; report: ReportLot | null; why: GapWhy };
+
+// Why a basis box is blank, from the row's own fields: box 9 and the acquisition year.
+export const GAP_TEXT: Record<GapWhy, string> = {
+  'noncovered-pre2026': 'bought before 2026 and marked noncovered (box 9), so the broker did not have to report basis',
+  'covered-missing': 'covered sales (box 9 unchecked) with no basis, which the broker should have reported',
+  inconsistent: 'marked noncovered but bought in 2026 or later, which does not add up',
+};
+function gapReason(r: DaRow): GapWhy {
+  const year = Number(r.acquired.slice(-4));
+  if (!r.noncovered) return 'covered-missing';
+  return year < 2026 ? 'noncovered-pre2026' : 'inconsistent';
+}
 
 export const BOX_LABELS: Record<FormType, Record<string, string>> = {
   'W-2': { '1': 'Box 1 Wages, tips, other compensation', '2': 'Box 2 Federal income tax withheld' },
@@ -37,7 +50,15 @@ export const BOX_LABELS: Record<FormType, Record<string, string>> = {
 };
 
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/\s+/g, ' ').trim();
+export const splitNames = (s: string) =>
+  s
+    .split(/\s+and\s+|\s*&\s*|\s*,\s*/i)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+// The fields each form must carry before it can be accepted.
+const REQUIRED: Record<FormType, string[]> = { 'W-2': ['1', '2'], '1098': ['1'], '1099-B': ['1d', '1e'], '1099-DA': ['1f'] };
 
 function diff(prior: ParsedForm, next: ParsedForm): Change[] {
   const labels = next.formType ? BOX_LABELS[next.formType] : {};
@@ -75,16 +96,41 @@ export function verify(form: ParsedForm, want: Expectation, ctx: Context = {}): 
   );
   const payerOk = !!form.payer && norm(form.payer) === norm(want.payer);
   add('payer', 'Issuer', payerOk ? 'pass' : 'fail', payerOk ? form.payer! : `${form.payer ?? 'missing'}, expected ${want.payer}`);
-  const rec = form.recipient ? norm(form.recipient) : '';
-  const recOk = !!rec && want.recipients.some((r) => rec.includes(norm(r)));
+  // Every name on the form must be a household member, compared as whole names.
+  // Joint forms list names joined by "and", "&" or commas.
+  const names = form.recipient ? splitNames(form.recipient) : [];
+  const members = new Set(want.recipients.map(norm));
+  const strangers = names.filter((n) => !members.has(norm(n)));
+  const recOk = names.length > 0 && strangers.length === 0;
   add(
     'recipient',
     'Made out to',
     recOk ? 'pass' : 'fail',
-    recOk ? form.recipient! : `${form.recipient ?? 'missing'}, not a member of this household`,
+    recOk
+      ? form.recipient!
+      : names.length === 0
+        ? 'missing, expected a household member'
+        : `${strangers.join(', ')} is not a member of this household`,
   );
   const idOk = form.idLast4 === want.idLast4;
   add('id', want.idLabel, idOk ? 'pass' : 'fail', idOk ? `ends ${form.idLast4}` : `ends ${form.idLast4 ?? 'missing'}, expected ${want.idLast4}`);
+
+  // The money fields the form exists for, and for a 1099-DA, sales that add up to its total.
+  const missing = REQUIRED[form.formType].filter((k) => form.boxes[k] === undefined);
+  const labels = BOX_LABELS[form.formType];
+  if (missing.length) {
+    add('fields', 'Amounts', 'fail', `missing ${missing.map((k) => labels[k] ?? `box ${k}`).join(', ')}`);
+  } else if (form.formType === '1099-DA') {
+    const sum = Math.round(form.daRows.reduce((t, r) => t + r.proceeds, 0) * 100) / 100;
+    const total = form.boxes['1f'];
+    if (form.daRows.length === 0) add('fields', 'Amounts', 'fail', 'no sales listed');
+    else if (Math.abs(sum - total) >= 0.01) add('fields', 'Amounts', 'fail', `sales add up to ${usd(sum)}, the form total says ${usd(total)}`);
+    else add('fields', 'Amounts', 'pass', `${form.daRows.length} sales, adding up to the ${usd(total)} total`);
+  } else {
+    add('fields', 'Amounts', 'pass', REQUIRED[form.formType].map((k) => `${labels[k]?.split(' ').slice(0, 2).join(' ') ?? k} ${usd(form.boxes[k])}`).join(', '));
+  }
+  if (form.correctedUnclear)
+    add('mark', 'CORRECTED mark', 'fail', 'the word "corrected" appears, but not as the form\u2019s CORRECTED mark, so the version is unclear');
 
   if (checks.some((c) => c.status === 'fail')) {
     const first = checks.find((c) => c.status === 'fail')!;
@@ -141,16 +187,19 @@ export function verify(form: ParsedForm, want: Expectation, ctx: Context = {}): 
     for (const r of form.daRows) {
       if (r.basis === null) {
         const lot = ctx.report?.find((l) => l.asset === r.asset && l.acquired === r.acquired && l.units === r.units) ?? null;
-        basisGaps.push({ asset: r.asset, units: r.units, acquired: r.acquired, proceeds: r.proceeds, report: lot });
+        basisGaps.push({ asset: r.asset, units: r.units, acquired: r.acquired, proceeds: r.proceeds, report: lot, why: gapReason(r) });
       }
     }
-    const covered = form.daRows.length - basisGaps.length;
+    const reported = form.daRows.length - basisGaps.length;
+    const kinds = [...new Set(basisGaps.map((g) => g.why))];
     add(
       'basis',
       'Cost basis reported',
       basisGaps.length ? 'flag' : 'pass',
       basisGaps.length
-        ? `Blank on ${basisGaps.length} of ${form.daRows.length} sales (bought before 2026, box 9 noncovered). ${covered} reported.`
+        ? `Blank on ${basisGaps.length} of ${form.daRows.length} sales, reported on ${reported}. ${kinds
+            .map((k) => `${basisGaps.filter((g) => g.why === k).length} ${GAP_TEXT[k]}`)
+            .join('; ')}.`
         : `Reported on all ${form.daRows.length} sales.`,
     );
   }

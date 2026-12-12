@@ -7,8 +7,8 @@
  "runIndex": 2,
  "goal": "Get Jo Ellery's Form 1099-B for tax year 2026 (it comes in the brokerage's consolidated 1099).",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:25:37.918Z",
- "totalMs": 12084,
+ "recordedAt": "2026-12-12T14:50:13.011Z",
+ "totalMs": 11975,
  "outcome": "waiting",
  "retryOn": "2027-02-16",
  "accepted": null,
@@ -26,9 +26,9 @@
    "actor": "agent",
    "url": "/sites/brokerage",
    "shot": "/run/brokerage-jan-2/01.jpg",
-   "ms": 4104,
-   "modelMs": 3043,
-   "at": 4879,
+   "ms": 3675,
+   "modelMs": 2683,
+   "at": 4427,
    "action": {
     "type": "click",
     "ref": "e13"
@@ -46,9 +46,9 @@
    "actor": "agent",
    "url": "/sites/brokerage/tax-center",
    "shot": "/run/brokerage-jan-2/02.jpg",
-   "ms": 3405,
-   "modelMs": 3369,
-   "at": 8291,
+   "ms": 2729,
+   "modelMs": 2661,
+   "at": 7167,
    "action": {
     "type": "wait",
     "retryOn": "2027-02-16"

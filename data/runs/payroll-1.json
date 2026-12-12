@@ -7,8 +7,8 @@
  "runIndex": 1,
  "goal": "Get Maren Ellery's Form W-2 for tax year 2026 from her employer's payroll site.",
  "model": "claude-sonnet-5-5",
- "recordedAt": "2026-12-12T13:25:30.880Z",
- "totalMs": 19843,
+ "recordedAt": "2026-12-12T14:50:13.027Z",
+ "totalMs": 21103,
  "outcome": "fetched",
  "accepted": {
   "file": "W2_2026_Ostlerworks.pdf",
@@ -47,6 +47,12 @@
      "detail": "ends 4410"
     },
     {
+     "id": "fields",
+     "label": "Amounts",
+     "status": "pass",
+     "detail": "Box 1 $148,600.00, Box 2 $24,310.00"
+    },
+    {
      "id": "second",
      "label": "Second source",
      "status": "note",
@@ -60,6 +66,7 @@
    "formType": "W-2",
    "taxYear": 2026,
    "corrected": false,
+   "correctedUnclear": false,
    "payer": "Ostlerworks Robotics, Inc.",
    "recipient": "Maren Ellery",
    "idLast4": "4410",
@@ -85,13 +92,13 @@
    "actor": "agent",
    "url": "/sites/payroll",
    "shot": "/run/payroll-1/01.jpg",
-   "ms": 2481,
-   "modelMs": 2410,
-   "at": 7254,
+   "ms": 3513,
+   "modelMs": 3465,
+   "at": 5388,
    "action": {
     "type": "handover"
    },
-   "why": "Sign-in is required and I don't have Maren's work email or password.",
+   "why": "Sign-in page requires Maren's own work email and password, which I don't have.",
    "result": "Your turn: the person signs in."
   },
   {
@@ -99,8 +106,8 @@
    "actor": "person",
    "url": "/sites/payroll",
    "shot": "/run/payroll-1/02.jpg",
-   "ms": 547,
-   "at": 7801,
+   "ms": 666,
+   "at": 6054,
    "action": {
     "type": "sign-in"
    },
@@ -112,8 +119,8 @@
    "actor": "person",
    "url": "/sites/payroll",
    "shot": "/run/payroll-1/03.jpg",
-   "ms": 480,
-   "at": 8281,
+   "ms": 690,
+   "at": 6744,
    "action": {
     "type": "code"
    },
@@ -125,9 +132,9 @@
    "actor": "agent",
    "url": "/sites/payroll",
    "shot": "/run/payroll-1/04.jpg",
-   "ms": 3266,
-   "modelMs": 2270,
-   "at": 11555,
+   "ms": 3319,
+   "modelMs": 2271,
+   "at": 10070,
    "action": {
     "type": "click",
     "ref": "e26"
@@ -145,9 +152,9 @@
    "actor": "agent",
    "url": "/sites/payroll/tax-documents",
    "shot": "/run/payroll-1/05.jpg",
-   "ms": 4743,
-   "modelMs": 2963,
-   "at": 16321,
+   "ms": 4531,
+   "modelMs": 2701,
+   "at": 14610,
    "action": {
     "type": "download",
     "ref": "e59"
@@ -196,6 +203,12 @@
        "detail": "ends 4410"
       },
       {
+       "id": "fields",
+       "label": "Amounts",
+       "status": "pass",
+       "detail": "Box 1 $148,600.00, Box 2 $24,310.00"
+      },
+      {
        "id": "second",
        "label": "Second source",
        "status": "note",
@@ -209,6 +222,7 @@
      "formType": "W-2",
      "taxYear": 2026,
      "corrected": false,
+     "correctedUnclear": false,
      "payer": "Ostlerworks Robotics, Inc.",
      "recipient": "Maren Ellery",
      "idLast4": "4410",
@@ -226,13 +240,13 @@
    "actor": "agent",
    "url": "/sites/payroll/tax-documents",
    "shot": "/run/payroll-1/06.jpg",
-   "ms": 3174,
-   "modelMs": 3149,
-   "at": 19536,
+   "ms": 3120,
+   "modelMs": 3038,
+   "at": 17746,
    "action": {
     "type": "done"
    },
-   "why": "The verifier accepted the 2026 Form W-2 for Maren Ellery from Ostlerworks Robotics.",
+   "why": "The verifier accepted the 2026 Form W-2 for Maren Ellery.",
    "result": "Finished. W2_2026_Ostlerworks.pdf passed the verifier."
   }
  ]
