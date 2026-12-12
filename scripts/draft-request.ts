@@ -38,7 +38,7 @@ const out = execFileSync(
 );
 const j = JSON.parse(out);
 const text: string = j.result.trim();
-if (/[—–]/.test(text)) throw new Error('draft has a dash character; rerun');
+if (/[\u2014\u2013]/.test(text)) throw new Error('draft has a dash character; rerun');
 writeFileSync(
   join(root, 'data', 'cpa-request.json'),
   JSON.stringify(
