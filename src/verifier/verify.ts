@@ -74,8 +74,12 @@ function diff(prior: ParsedForm, next: ParsedForm): Change[] {
 
 export function verify(form: ParsedForm, want: Expectation, ctx: Context = {}): Verdict {
   const checks: Check[] = [];
-  const add = (id: string, label: string, status: CheckStatus, detail: string) =>
+  // A failed check also gives the sentence the reject headline uses; it defaults to "<label> is <detail>".
+  const reasons = new Map<string, string>();
+  const add = (id: string, label: string, status: CheckStatus, detail: string, why?: string) => {
     checks.push({ id, label, status, detail });
+    if (status === 'fail') reasons.set(id, why ?? `${label.toLowerCase()} is ${detail}`);
+  };
 
   if (!form.formType || form.lineCount === 0) {
     add('readable', 'Readable form', 'fail', 'No form type found in the text layer. Scanned or photographed forms are not supported.');
@@ -110,31 +114,41 @@ export function verify(form: ParsedForm, want: Expectation, ctx: Context = {}): 
       ? form.recipient!
       : names.length === 0
         ? 'missing, expected a household member'
-        : `${strangers.join(', ')} is not a member of this household`,
+        : `${strangers.join(' and ')} ${strangers.length > 1 ? 'are not members' : 'is not a member'} of this household`,
+    names.length === 0
+      ? 'no recipient name on the form'
+      : `made out to ${strangers.join(' and ')}, ${strangers.length > 1 ? 'who are' : 'who is'} not in this household`,
   );
   const idOk = form.idLast4 === want.idLast4;
-  add('id', want.idLabel, idOk ? 'pass' : 'fail', idOk ? `ends ${form.idLast4}` : `ends ${form.idLast4 ?? 'missing'}, expected ${want.idLast4}`);
+  const idSeen = form.idLast4 ? `ends ${form.idLast4}` : 'is missing';
+  add('id', want.idLabel, idOk ? 'pass' : 'fail', idOk ? `ends ${form.idLast4}` : `${idSeen}, expected ${want.idLast4}`,
+    `${want.idLabel.replace(/^\w/, (c) => c.toLowerCase())} ${idSeen}, expected ${want.idLast4}`);
 
   // The money fields the form exists for, and for a 1099-DA, sales that add up to its total.
   const missing = REQUIRED[form.formType].filter((k) => form.boxes[k] === undefined);
   const labels = BOX_LABELS[form.formType];
   if (missing.length) {
-    add('fields', 'Amounts', 'fail', `missing ${missing.map((k) => labels[k] ?? `box ${k}`).join(', ')}`);
+    const what = `missing ${missing.map((k) => labels[k] ?? `box ${k}`).join(', ')}`;
+    add('fields', 'Amounts', 'fail', what, what);
   } else if (form.formType === '1099-DA') {
     const sum = Math.round(form.daRows.reduce((t, r) => t + r.proceeds, 0) * 100) / 100;
     const total = form.boxes['1f'];
-    if (form.daRows.length === 0) add('fields', 'Amounts', 'fail', 'no sales listed');
-    else if (Math.abs(sum - total) >= 0.01) add('fields', 'Amounts', 'fail', `sales add up to ${usd(sum)}, the form total says ${usd(total)}`);
+    if (form.daRows.length === 0) add('fields', 'Amounts', 'fail', 'no sales listed', 'no sales listed');
+    else if (Math.abs(sum - total) >= 0.01) {
+      const what = `sales add up to ${usd(sum)}, the form total says ${usd(total)}`;
+      add('fields', 'Amounts', 'fail', what, what);
+    }
     else add('fields', 'Amounts', 'pass', `${form.daRows.length} sales, adding up to the ${usd(total)} total`);
   } else {
     add('fields', 'Amounts', 'pass', REQUIRED[form.formType].map((k) => `${labels[k]?.split(' ').slice(0, 2).join(' ') ?? k} ${usd(form.boxes[k])}`).join(', '));
   }
   if (form.correctedUnclear)
-    add('mark', 'CORRECTED mark', 'fail', 'the word "corrected" appears, but not as the form\u2019s CORRECTED mark, so the version is unclear');
+    add('mark', 'CORRECTED mark', 'fail', 'the word "corrected" appears, but not as the form\u2019s CORRECTED mark, so the version is unclear',
+      'the word "corrected" appears, but not as the CORRECTED mark, so the version is unclear');
 
   if (checks.some((c) => c.status === 'fail')) {
     const first = checks.find((c) => c.status === 'fail')!;
-    return { outcome: 'reject', headline: `Rejected: ${first.label.toLowerCase()} is ${first.detail}`, checks, changes: [], basisGaps: [] };
+    return { outcome: 'reject', headline: `Rejected: ${reasons.get(first.id)}`, checks, changes: [], basisGaps: [] };
   }
 
   // A second copy of a form already in the Vault.

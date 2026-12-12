@@ -1,0 +1,9 @@
+BRIEF.md
+REVIEW.md
+_review_screenshots
+.playwright-cli
+harness/out
+test-results
+node_modules
+dist
+.env*

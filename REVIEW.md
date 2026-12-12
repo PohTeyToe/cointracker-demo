@@ -38,3 +38,11 @@ All 35 runs were recorded again on 2026-12-12 with the fixed verifier. Tallies d
 ### Checked
 
 `npm test` 31 of 31. `npm run build` clean. `npm run check` passes at 1360px and 390px against the production preview. A manual click-through of the changed paths at both widths showed no console errors and no horizontal overflow.
+
+## Round 2 (2026-12-12)
+
+The reviewer said ship, with three copy fixes.
+
+- The "Someone else's W-2" sample read "made out to is Avery Lindqvist is not a member of this household". The cause was general: every reject headline was built as "<check> is <detail>", which also broke for the account check ("account is ends 9999") and missing amounts. Each failed check now supplies its own sentence. The tax-year sentence is unchanged, and it is the only reject headline stored in the recordings, so nothing had to be re-recorded. Test: `src/verifier/headline.test.ts` (4 of its 5 tests failed before the fix).
+- "run on our side" now reads "run on the product's servers".
+- "Neither can make a wrong file land" now reads "Neither can land a wrong year, person or account".

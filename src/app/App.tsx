@@ -257,7 +257,7 @@ export default function App() {
             <h3>If this were real: my plan, not a claim about how Nino works</h3>
             <ul>
               <li>
-                <b>Where the browser lives.</b> A remote browser per household, run on our side and streamed to their screen. They sign in
+                <b>Where the browser lives.</b> A remote browser per household, run on the product's servers and streamed to their screen. They sign in
                 there themselves; the agent drives the same session afterwards and never sees the password.
               </li>
               <li>
@@ -266,7 +266,7 @@ export default function App() {
               </li>
               <li>
                 <b>What breaks first.</b> Sign-in walls (device checks, captchas, sessions that expire in days), then page changes. Neither
-                can make a wrong file land: the verifier, not the agent, decides what reaches the approval card.
+                can land a wrong year, person or account: the verifier, not the agent, decides what reaches the approval card.
               </li>
             </ul>
           </div>
