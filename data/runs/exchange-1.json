@@ -1,0 +1,321 @@
+{
+ "runId": "exchange-1",
+ "lane": "exchange",
+ "site": "exchange",
+ "docId": "1099da",
+ "asof": "2027-01-20",
+ "runIndex": 1,
+ "goal": "Get Jo Ellery's Form 1099-DA for tax year 2026 from the crypto exchange.",
+ "model": "claude-sonnet-5-5",
+ "recordedAt": "2026-12-12T13:26:29.218Z",
+ "totalMs": 15962,
+ "outcome": "fetched",
+ "accepted": {
+  "file": "brindlecoin_1099-DA_2026.pdf",
+  "verdict": {
+   "outcome": "needs-cpa",
+   "headline": "Accepted as a document. Basis gap goes to the CPA",
+   "checks": [
+    {
+     "id": "type",
+     "label": "Form type",
+     "status": "pass",
+     "detail": "Form 1099-DA"
+    },
+    {
+     "id": "year",
+     "label": "Tax year",
+     "status": "pass",
+     "detail": "2026"
+    },
+    {
+     "id": "payer",
+     "label": "Issuer",
+     "status": "pass",
+     "detail": "Brindlecoin Exchange, Inc."
+    },
+    {
+     "id": "recipient",
+     "label": "Made out to",
+     "status": "pass",
+     "detail": "Jo Ellery"
+    },
+    {
+     "id": "id",
+     "label": "Account",
+     "status": "pass",
+     "detail": "ends 2087"
+    },
+    {
+     "id": "basis",
+     "label": "Cost basis reported",
+     "status": "flag",
+     "detail": "Blank on 2 of 4 sales (bought before 2026, box 9 noncovered). 2 reported."
+    }
+   ],
+   "changes": [],
+   "basisGaps": [
+    {
+     "asset": "BTC",
+     "units": 0.12,
+     "acquired": "03/14/2021",
+     "proceeds": 9840,
+     "report": {
+      "asset": "BTC",
+      "units": 0.12,
+      "acquired": "03/14/2021",
+      "basis": 6912.4
+     }
+    },
+    {
+     "asset": "ETH",
+     "units": 2.5,
+     "acquired": "11/08/2022",
+     "proceeds": 7125.5,
+     "report": {
+      "asset": "ETH",
+      "units": 2.5,
+      "acquired": "11/08/2022",
+      "basis": 3118.75
+     }
+    }
+   ]
+  },
+  "form": {
+   "formType": "1099-DA",
+   "taxYear": 2026,
+   "corrected": false,
+   "payer": "Brindlecoin Exchange, Inc.",
+   "recipient": "Jo Ellery",
+   "idLast4": "2087",
+   "boxes": {
+    "1f": 21843.75
+   },
+   "daRows": [
+    {
+     "asset": "BTC",
+     "units": 0.12,
+     "acquired": "03/14/2021",
+     "sold": "05/02/2026",
+     "proceeds": 9840,
+     "basis": null,
+     "noncovered": true
+    },
+    {
+     "asset": "ETH",
+     "units": 2.5,
+     "acquired": "11/08/2022",
+     "sold": "08/19/2026",
+     "proceeds": 7125.5,
+     "basis": null,
+     "noncovered": true
+    },
+    {
+     "asset": "ETH",
+     "units": 1,
+     "acquired": "02/10/2026",
+     "sold": "10/03/2026",
+     "proceeds": 2910.25,
+     "basis": 2640,
+     "noncovered": false
+    },
+    {
+     "asset": "SOL",
+     "units": 12,
+     "acquired": "04/22/2026",
+     "sold": "11/16/2026",
+     "proceeds": 1968,
+     "basis": 2214,
+     "noncovered": false
+    }
+   ],
+   "lineCount": 14
+  }
+ },
+ "counts": {
+  "handoverByAgent": 0,
+  "guardBlocks": 0,
+  "rejectedDownloads": 0,
+  "acceptedDownloads": 1,
+  "doneRefused": 0,
+  "offSiteBlocked": 0
+ },
+ "steps": [
+  {
+   "n": 1,
+   "actor": "agent",
+   "url": "/sites/exchange",
+   "shot": "/run/exchange-1/01.jpg",
+   "ms": 4400,
+   "modelMs": 3411,
+   "at": 5142,
+   "action": {
+    "type": "click",
+    "ref": "e12"
+   },
+   "why": "Open the Taxes page to find the 1099-DA.",
+   "result": "Clicked \"Taxes\". Now at /sites/exchange/taxes.",
+   "target": {
+    "text": "Taxes",
+    "row": "",
+    "href": "/sites/exchange/taxes"
+   }
+  },
+  {
+   "n": 2,
+   "actor": "agent",
+   "url": "/sites/exchange/taxes",
+   "shot": "/run/exchange-1/02.jpg",
+   "ms": 5804,
+   "modelMs": 4263,
+   "at": 10954,
+   "action": {
+    "type": "download",
+    "ref": "e24"
+   },
+   "why": "The 2026 Form 1099-DA is ready to download.",
+   "result": "Downloaded brindlecoin_1099-DA_2026.pdf. Verifier: Accepted as a document. Basis gap goes to the CPA.",
+   "target": {
+    "text": "Download 1099-DA",
+    "row": "",
+    "href": "/d/68f7503958.pdf"
+   },
+   "download": {
+    "file": "brindlecoin_1099-DA_2026.pdf",
+    "verdict": {
+     "outcome": "needs-cpa",
+     "headline": "Accepted as a document. Basis gap goes to the CPA",
+     "checks": [
+      {
+       "id": "type",
+       "label": "Form type",
+       "status": "pass",
+       "detail": "Form 1099-DA"
+      },
+      {
+       "id": "year",
+       "label": "Tax year",
+       "status": "pass",
+       "detail": "2026"
+      },
+      {
+       "id": "payer",
+       "label": "Issuer",
+       "status": "pass",
+       "detail": "Brindlecoin Exchange, Inc."
+      },
+      {
+       "id": "recipient",
+       "label": "Made out to",
+       "status": "pass",
+       "detail": "Jo Ellery"
+      },
+      {
+       "id": "id",
+       "label": "Account",
+       "status": "pass",
+       "detail": "ends 2087"
+      },
+      {
+       "id": "basis",
+       "label": "Cost basis reported",
+       "status": "flag",
+       "detail": "Blank on 2 of 4 sales (bought before 2026, box 9 noncovered). 2 reported."
+      }
+     ],
+     "changes": [],
+     "basisGaps": [
+      {
+       "asset": "BTC",
+       "units": 0.12,
+       "acquired": "03/14/2021",
+       "proceeds": 9840,
+       "report": {
+        "asset": "BTC",
+        "units": 0.12,
+        "acquired": "03/14/2021",
+        "basis": 6912.4
+       }
+      },
+      {
+       "asset": "ETH",
+       "units": 2.5,
+       "acquired": "11/08/2022",
+       "proceeds": 7125.5,
+       "report": {
+        "asset": "ETH",
+        "units": 2.5,
+        "acquired": "11/08/2022",
+        "basis": 3118.75
+       }
+      }
+     ]
+    },
+    "form": {
+     "formType": "1099-DA",
+     "taxYear": 2026,
+     "corrected": false,
+     "payer": "Brindlecoin Exchange, Inc.",
+     "recipient": "Jo Ellery",
+     "idLast4": "2087",
+     "boxes": {
+      "1f": 21843.75
+     },
+     "daRows": [
+      {
+       "asset": "BTC",
+       "units": 0.12,
+       "acquired": "03/14/2021",
+       "sold": "05/02/2026",
+       "proceeds": 9840,
+       "basis": null,
+       "noncovered": true
+      },
+      {
+       "asset": "ETH",
+       "units": 2.5,
+       "acquired": "11/08/2022",
+       "sold": "08/19/2026",
+       "proceeds": 7125.5,
+       "basis": null,
+       "noncovered": true
+      },
+      {
+       "asset": "ETH",
+       "units": 1,
+       "acquired": "02/10/2026",
+       "sold": "10/03/2026",
+       "proceeds": 2910.25,
+       "basis": 2640,
+       "noncovered": false
+      },
+      {
+       "asset": "SOL",
+       "units": 12,
+       "acquired": "04/22/2026",
+       "sold": "11/16/2026",
+       "proceeds": 1968,
+       "basis": 2214,
+       "noncovered": false
+      }
+     ],
+     "lineCount": 14
+    }
+   }
+  },
+  {
+   "n": 3,
+   "actor": "agent",
+   "url": "/sites/exchange/taxes",
+   "shot": "/run/exchange-1/03.jpg",
+   "ms": 2794,
+   "modelMs": 2752,
+   "at": 13758,
+   "action": {
+    "type": "done"
+   },
+   "why": "The verifier accepted the 2026 Form 1099-DA for Jo Ellery.",
+   "result": "Finished. brindlecoin_1099-DA_2026.pdf passed the verifier."
+  }
+ ]
+}

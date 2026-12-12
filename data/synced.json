@@ -1,0 +1,211 @@
+{
+  "mock": true,
+  "note": "Made-up account data standing in for read-only connections. Written by scripts/make-forms.ts.",
+  "mortgagePayments": [
+    {
+      "date": "2025-01-01",
+      "total": 2502.02,
+      "principal": 704.71,
+      "interest": 1184.91,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-02-01",
+      "total": 2502.02,
+      "principal": 706.7,
+      "interest": 1182.92,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-03-01",
+      "total": 2502.02,
+      "principal": 708.68,
+      "interest": 1180.94,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-04-01",
+      "total": 2502.02,
+      "principal": 710.68,
+      "interest": 1178.94,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-05-01",
+      "total": 2502.02,
+      "principal": 712.68,
+      "interest": 1176.94,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-06-01",
+      "total": 2502.02,
+      "principal": 714.68,
+      "interest": 1174.94,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-07-01",
+      "total": 2502.02,
+      "principal": 716.69,
+      "interest": 1172.93,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-08-01",
+      "total": 2502.02,
+      "principal": 718.71,
+      "interest": 1170.91,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-09-01",
+      "total": 2502.02,
+      "principal": 720.73,
+      "interest": 1168.89,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-10-01",
+      "total": 2502.02,
+      "principal": 722.75,
+      "interest": 1166.87,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-11-01",
+      "total": 2502.02,
+      "principal": 724.79,
+      "interest": 1164.83,
+      "escrow": 612.4
+    },
+    {
+      "date": "2025-12-01",
+      "total": 2502.02,
+      "principal": 726.83,
+      "interest": 1162.79,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-01-01",
+      "total": 2502.02,
+      "principal": 728.87,
+      "interest": 1160.75,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-02-01",
+      "total": 2502.02,
+      "principal": 730.92,
+      "interest": 1158.7,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-03-01",
+      "total": 2502.02,
+      "principal": 732.97,
+      "interest": 1156.65,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-04-01",
+      "total": 2502.02,
+      "principal": 735.04,
+      "interest": 1154.58,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-05-01",
+      "total": 2502.02,
+      "principal": 737.1,
+      "interest": 1152.52,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-06-01",
+      "total": 2502.02,
+      "principal": 739.18,
+      "interest": 1150.44,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-07-01",
+      "total": 2502.02,
+      "principal": 741.26,
+      "interest": 1148.36,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-08-01",
+      "total": 2502.02,
+      "principal": 743.34,
+      "interest": 1146.28,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-09-01",
+      "total": 2502.02,
+      "principal": 745.43,
+      "interest": 1144.19,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-10-01",
+      "total": 2502.02,
+      "principal": 747.53,
+      "interest": 1142.09,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-11-01",
+      "total": 2502.02,
+      "principal": 749.63,
+      "interest": 1139.99,
+      "escrow": 612.4
+    },
+    {
+      "date": "2026-12-01",
+      "total": 2502.02,
+      "principal": 751.74,
+      "interest": 1137.88,
+      "escrow": 612.4
+    }
+  ],
+  "brokerageSells": [
+    {
+      "date": "2026-03-09",
+      "security": "Ferncastle Total Market Index Fund",
+      "shares": 52,
+      "proceeds": 9412
+    },
+    {
+      "date": "2026-05-21",
+      "security": "Ferncastle International Index Fund",
+      "shares": 140,
+      "proceeds": 6048.3
+    },
+    {
+      "date": "2026-08-14",
+      "security": "Ferncastle Total Market Index Fund",
+      "shares": 30,
+      "proceeds": 5722.5
+    },
+    {
+      "date": "2026-10-02",
+      "security": "Ostlerworks Robotics common stock",
+      "shares": 85,
+      "proceeds": 12104
+    },
+    {
+      "date": "2026-12-11",
+      "security": "Ferncastle Bond Index Fund",
+      "shares": 260,
+      "proceeds": 5125.75
+    }
+  ],
+  "totals": {
+    "mortgageInterest2026": 13792.43,
+    "mortgageInterest2025": 14086.81,
+    "brokerageProceeds2026": 38412.55
+  }
+}

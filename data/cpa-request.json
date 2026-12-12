@@ -1,0 +1,23 @@
+{
+  "generated": true,
+  "by": "claude-sonnet-5-5",
+  "via": "Claude Code CLI, run once on 2026-12-12",
+  "input": [
+    {
+      "asset": "BTC",
+      "units": 0.12,
+      "acquired": "03/14/2021",
+      "proceeds": "$9,840.00",
+      "coinTrackerReportBasis": "$6,912.40"
+    },
+    {
+      "asset": "ETH",
+      "units": 2.5,
+      "acquired": "11/08/2022",
+      "proceeds": "$7,125.50",
+      "coinTrackerReportBasis": "$3,118.75"
+    }
+  ],
+  "prompt": "Draft a short message from a household's CPA team to the household (Jo Ellery). It goes out only after the CPA approves it.\n\nFacts (all fictional, for a demo):\n- Jo's 2026 Form 1099-DA from Brindlecoin leaves cost basis blank on these sales, because the coins were bought before 2026 (box 9, noncovered):\n[\n  {\n    \"asset\": \"BTC\",\n    \"units\": 0.12,\n    \"acquired\": \"03/14/2021\",\n    \"proceeds\": \"$9,840.00\",\n    \"coinTrackerReportBasis\": \"$6,912.40\"\n  },\n  {\n    \"asset\": \"ETH\",\n    \"units\": 2.5,\n    \"acquired\": \"11/08/2022\",\n    \"proceeds\": \"$7,125.50\",\n    \"coinTrackerReportBasis\": \"$3,118.75\"\n  }\n]\n- The household's CoinTracker report has a basis figure for each lot (coinTrackerReportBasis).\n\nAsk Jo for one thing: records that show what was paid for those coins and when (exchange purchase history or statements), or a yes that the CoinTracker figures came from complete wallet and exchange history. Say why in one sentence. List the two sales.\n\nRules: plain, warm, short (under 110 words). No tax advice, no estimate of tax owed, no numbers other than the ones above. No em dashes. No greeting fluff. Sign off as \"Your CPA team\". Output only the message text.",
+  "text": "Jo,\n\nBrindlecoin's 2026 Form 1099-DA left the cost basis blank on two of your sales because the coins were bought before 2026, so we need support for what you paid.\n\nThe sales:\n- 0.12 BTC, acquired 03/14/2021, proceeds $9,840.00\n- 2.5 ETH, acquired 11/08/2022, proceeds $7,125.50\n\nCould you send records showing what you paid and when, such as exchange purchase history or statements? Or, if it's easier, just reply yes if the figures in your CoinTracker report came from your complete wallet and exchange history.\n\nThank you,\nYour CPA team"
+}

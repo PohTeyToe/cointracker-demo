@@ -1,0 +1,35 @@
+{
+  "retrieved": "2026-12-12",
+  "nino": [
+    {
+      "what": "Checklist rows on Nino's public filing page",
+      "quote": ["2025 federal return", "W-2 from your employer", "1099-B from your brokerage", "CoinTracker tax report", "Form 1098 from your lender", "5 of 5 documents", "Your return is ready. Nothing is filed until you approve it."],
+      "url": "https://www.usenino.com/file-your-taxes"
+    },
+    {
+      "what": "v1.51 (Oct 7 2026): the checklist names where each form comes from",
+      "quote": ["a tax filing track still builds a checklist that names where each form comes from"],
+      "url": "https://www.usenino.com/changelog"
+    },
+    {
+      "what": "v1.52 (Oct 9 2026): side-by-side review when an upload would change data on file",
+      "quote": ["Inbox opens a review that shows the current and incoming values side by side."],
+      "url": "https://www.usenino.com/changelog"
+    },
+    {
+      "what": "v1.54 (Oct 15 2026): task owners, and the CPA sees uploads",
+      "quote": ["so you and your CPA can see each other's uploads."],
+      "url": "https://www.usenino.com/changelog"
+    }
+  ],
+  "irs": [
+    {
+      "what": "Form 1099-DA instructions: covered digital assets are those acquired after 2025; box 1d date acquired, 1f proceeds, 1g cost or other basis, box 9 noncovered; brokers are not required to report basis for noncovered assets",
+      "url": "https://www.irs.gov/instructions/i1099da"
+    },
+    {
+      "what": "General instructions for information returns: the CORRECTED box and when statements are due to recipients (tax-year-2025 statements were due Feb 17 2026). This demo says mid-February for tax year 2026 instead of printing a date",
+      "url": "https://www.irs.gov/instructions/i1099gi"
+    }
+  ]
+}

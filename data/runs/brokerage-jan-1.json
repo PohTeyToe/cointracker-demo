@@ -1,0 +1,60 @@
+{
+ "runId": "brokerage-jan-1",
+ "lane": "brokerage-jan",
+ "site": "brokerage",
+ "docId": "1099b",
+ "asof": "2027-01-20",
+ "runIndex": 1,
+ "goal": "Get Jo Ellery's Form 1099-B for tax year 2026 (it comes in the brokerage's consolidated 1099).",
+ "model": "claude-sonnet-5-5",
+ "recordedAt": "2026-12-12T13:25:24.686Z",
+ "totalMs": 13583,
+ "outcome": "waiting",
+ "retryOn": "2027-02-16",
+ "accepted": null,
+ "counts": {
+  "handoverByAgent": 0,
+  "guardBlocks": 0,
+  "rejectedDownloads": 0,
+  "acceptedDownloads": 0,
+  "doneRefused": 0,
+  "offSiteBlocked": 0
+ },
+ "steps": [
+  {
+   "n": 1,
+   "actor": "agent",
+   "url": "/sites/brokerage",
+   "shot": "/run/brokerage-jan-1/01.jpg",
+   "ms": 4349,
+   "modelMs": 3352,
+   "at": 6058,
+   "action": {
+    "type": "click",
+    "ref": "e13"
+   },
+   "why": "Tax Center should list the 1099 forms.",
+   "result": "Clicked \"Tax Center\". Now at /sites/brokerage/tax-center.",
+   "target": {
+    "text": "Tax Center",
+    "row": "",
+    "href": "/sites/brokerage/tax-center"
+   }
+  },
+  {
+   "n": 2,
+   "actor": "agent",
+   "url": "/sites/brokerage/tax-center",
+   "shot": "/run/brokerage-jan-1/02.jpg",
+   "ms": 2800,
+   "modelMs": 2744,
+   "at": 8865,
+   "action": {
+    "type": "wait",
+    "retryOn": "2027-02-16"
+   },
+   "why": "2026 tax documents are expected to post February 16, 2027; only the 2025 form is available now.",
+   "result": "Waiting. Retry on 2027-02-16."
+  }
+ ]
+}

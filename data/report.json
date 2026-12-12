@@ -1,0 +1,19 @@
+{
+  "mock": true,
+  "note": "Stand-in for a CoinTracker tax report. Made-up lots and basis; not produced by CoinTracker.",
+  "taxYear": 2026,
+  "lots": [
+    {
+      "asset": "BTC",
+      "units": 0.12,
+      "acquired": "03/14/2021",
+      "basis": 6912.4
+    },
+    {
+      "asset": "ETH",
+      "units": 2.5,
+      "acquired": "11/08/2022",
+      "basis": 3118.75
+    }
+  ]
+}

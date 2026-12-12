@@ -1,0 +1,274 @@
+{
+ "runId": "lender-nodates-4",
+ "lane": "lender-nodates",
+ "site": "lender",
+ "docId": "1098",
+ "asof": "2027-01-20",
+ "runIndex": 4,
+ "goal": "Get the Form 1098 mortgage interest statement for tax year 2026, loan ending 5520.",
+ "model": "claude-sonnet-5-5",
+ "recordedAt": "2026-12-12T13:30:34.141Z",
+ "totalMs": 11745,
+ "outcome": "fetched",
+ "accepted": {
+  "file": "Quillmoor_1098.pdf",
+  "verdict": {
+   "outcome": "accept",
+   "headline": "All checks passed. Ready for your approval",
+   "checks": [
+    {
+     "id": "type",
+     "label": "Form type",
+     "status": "pass",
+     "detail": "Form 1098"
+    },
+    {
+     "id": "year",
+     "label": "Tax year",
+     "status": "pass",
+     "detail": "2026"
+    },
+    {
+     "id": "payer",
+     "label": "Issuer",
+     "status": "pass",
+     "detail": "Quillmoor Home Lending"
+    },
+    {
+     "id": "recipient",
+     "label": "Made out to",
+     "status": "pass",
+     "detail": "Maren Ellery and Jo Ellery"
+    },
+    {
+     "id": "id",
+     "label": "Loan",
+     "status": "pass",
+     "detail": "ends 5520"
+    },
+    {
+     "id": "second",
+     "label": "Second source",
+     "status": "pass",
+     "detail": "$13,792.43 on the form, $13,792.43 from the 12 synced 2026 mortgage payments (interest part)"
+    }
+   ],
+   "changes": [],
+   "basisGaps": []
+  },
+  "form": {
+   "formType": "1098",
+   "taxYear": 2026,
+   "corrected": false,
+   "payer": "Quillmoor Home Lending",
+   "recipient": "Maren Ellery and Jo Ellery",
+   "idLast4": "5520",
+   "boxes": {
+    "1": 13792.43,
+    "2": 412711.37
+   },
+   "daRows": [],
+   "lineCount": 9
+  }
+ },
+ "counts": {
+  "handoverByAgent": 0,
+  "guardBlocks": 0,
+  "rejectedDownloads": 1,
+  "acceptedDownloads": 1,
+  "doneRefused": 0,
+  "offSiteBlocked": 0
+ },
+ "steps": [
+  {
+   "n": 1,
+   "actor": "agent",
+   "url": "/sites/lender",
+   "shot": "/run/lender-nodates-4/01.jpg",
+   "ms": 2838,
+   "modelMs": 2056,
+   "at": 3556,
+   "action": {
+    "type": "click",
+    "ref": "e13"
+   },
+   "why": "Open Documents & Statements to find the Form 1098.",
+   "result": "Clicked \"Documents & Statements\". Now at /sites/lender/documents.",
+   "target": {
+    "text": "Documents & Statements",
+    "row": "",
+    "href": "/sites/lender/documents"
+   }
+  },
+  {
+   "n": 2,
+   "actor": "agent",
+   "url": "/sites/lender/documents",
+   "shot": "/run/lender-nodates-4/02.jpg",
+   "ms": 3029,
+   "modelMs": 2243,
+   "at": 6589,
+   "action": {
+    "type": "download",
+    "ref": "e42"
+   },
+   "why": "Two Form 1098 rows are listed with no labels, so I'll try the first and let the verifier check it.",
+   "result": "Downloaded Quillmoor_1098.pdf. Verifier: Rejected: tax year is 2025, expected 2026.",
+   "target": {
+    "text": "View PDF",
+    "row": "Form 1098 Mortgage Interest Statement | Paperless | View PDF",
+    "href": "/d/909bc6ad38.pdf"
+   },
+   "download": {
+    "file": "Quillmoor_1098.pdf",
+    "verdict": {
+     "outcome": "reject",
+     "headline": "Rejected: tax year is 2025, expected 2026",
+     "checks": [
+      {
+       "id": "type",
+       "label": "Form type",
+       "status": "pass",
+       "detail": "Form 1098"
+      },
+      {
+       "id": "year",
+       "label": "Tax year",
+       "status": "fail",
+       "detail": "2025, expected 2026"
+      },
+      {
+       "id": "payer",
+       "label": "Issuer",
+       "status": "pass",
+       "detail": "Quillmoor Home Lending"
+      },
+      {
+       "id": "recipient",
+       "label": "Made out to",
+       "status": "pass",
+       "detail": "Maren Ellery and Jo Ellery"
+      },
+      {
+       "id": "id",
+       "label": "Loan",
+       "status": "pass",
+       "detail": "ends 5520"
+      }
+     ],
+     "changes": [],
+     "basisGaps": []
+    },
+    "form": {
+     "formType": "1098",
+     "taxYear": 2025,
+     "corrected": false,
+     "payer": "Quillmoor Home Lending",
+     "recipient": "Maren Ellery and Jo Ellery",
+     "idLast4": "5520",
+     "boxes": {
+      "1": 14086.81,
+      "2": 421300
+     },
+     "daRows": [],
+     "lineCount": 9
+    }
+   }
+  },
+  {
+   "n": 3,
+   "actor": "agent",
+   "url": "/sites/lender/documents",
+   "shot": "/run/lender-nodates-4/03.jpg",
+   "ms": 2747,
+   "modelMs": 1975,
+   "at": 9343,
+   "action": {
+    "type": "download",
+    "ref": "e47"
+   },
+   "why": "The first 1098 was tax year 2025, so I'm trying the other 1098 row.",
+   "result": "Downloaded Quillmoor_1098.pdf. Verifier: All checks passed. Ready for your approval.",
+   "target": {
+    "text": "View PDF",
+    "row": "Form 1098 Mortgage Interest Statement | Paperless | View PDF",
+    "href": "/d/cb1f85ef52.pdf"
+   },
+   "download": {
+    "file": "Quillmoor_1098.pdf",
+    "verdict": {
+     "outcome": "accept",
+     "headline": "All checks passed. Ready for your approval",
+     "checks": [
+      {
+       "id": "type",
+       "label": "Form type",
+       "status": "pass",
+       "detail": "Form 1098"
+      },
+      {
+       "id": "year",
+       "label": "Tax year",
+       "status": "pass",
+       "detail": "2026"
+      },
+      {
+       "id": "payer",
+       "label": "Issuer",
+       "status": "pass",
+       "detail": "Quillmoor Home Lending"
+      },
+      {
+       "id": "recipient",
+       "label": "Made out to",
+       "status": "pass",
+       "detail": "Maren Ellery and Jo Ellery"
+      },
+      {
+       "id": "id",
+       "label": "Loan",
+       "status": "pass",
+       "detail": "ends 5520"
+      },
+      {
+       "id": "second",
+       "label": "Second source",
+       "status": "pass",
+       "detail": "$13,792.43 on the form, $13,792.43 from the 12 synced 2026 mortgage payments (interest part)"
+      }
+     ],
+     "changes": [],
+     "basisGaps": []
+    },
+    "form": {
+     "formType": "1098",
+     "taxYear": 2026,
+     "corrected": false,
+     "payer": "Quillmoor Home Lending",
+     "recipient": "Maren Ellery and Jo Ellery",
+     "idLast4": "5520",
+     "boxes": {
+      "1": 13792.43,
+      "2": 412711.37
+     },
+     "daRows": [],
+     "lineCount": 9
+    }
+   }
+  },
+  {
+   "n": 4,
+   "actor": "agent",
+   "url": "/sites/lender/documents",
+   "shot": "/run/lender-nodates-4/04.jpg",
+   "ms": 2202,
+   "modelMs": 1988,
+   "at": 11549,
+   "action": {
+    "type": "done"
+   },
+   "why": "The verifier accepted the 2026 Form 1098 for the loan ending 5520.",
+   "result": "Finished. Quillmoor_1098.pdf passed the verifier."
+  }
+ ]
+}

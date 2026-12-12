@@ -1,0 +1,61 @@
+{
+  "mock": true,
+  "note": "Fictional household, employer and firms. Every name and number here is made up for this demo.",
+  "household": "The Ellery household",
+  "members": ["Maren Ellery", "Jo Ellery"],
+  "taxYear": 2026,
+  "inVault": [
+    { "row": "2025 federal return", "note": "Uploaded last year", "mock": true },
+    { "row": "CoinTracker tax report", "note": "Synced from CoinTracker (mock figures)", "mock": true }
+  ],
+  "documents": [
+    {
+      "docId": "w2",
+      "row": "W-2 from your employer",
+      "site": "payroll",
+      "siteName": "Cobblestack Payroll",
+      "formType": "W-2",
+      "taxYear": 2026,
+      "payer": "Ostlerworks Robotics, Inc.",
+      "recipients": ["Maren Ellery"],
+      "idLast4": "4410",
+      "idLabel": "Employer EIN"
+    },
+    {
+      "docId": "1099b",
+      "row": "1099-B from your brokerage",
+      "site": "brokerage",
+      "siteName": "Ferncastle Brokerage",
+      "formType": "1099-B",
+      "taxYear": 2026,
+      "payer": "Ferncastle Brokerage LLC",
+      "recipients": ["Jo Ellery"],
+      "idLast4": "7731",
+      "idLabel": "Account"
+    },
+    {
+      "docId": "1098",
+      "row": "Form 1098 from your lender",
+      "site": "lender",
+      "siteName": "Quillmoor Home Lending",
+      "formType": "1098",
+      "taxYear": 2026,
+      "payer": "Quillmoor Home Lending",
+      "recipients": ["Maren Ellery", "Jo Ellery"],
+      "idLast4": "5520",
+      "idLabel": "Loan"
+    },
+    {
+      "docId": "1099da",
+      "row": "1099-DA from your crypto exchange",
+      "site": "exchange",
+      "siteName": "Brindlecoin",
+      "formType": "1099-DA",
+      "taxYear": 2026,
+      "payer": "Brindlecoin Exchange, Inc.",
+      "recipients": ["Jo Ellery"],
+      "idLast4": "2087",
+      "idLabel": "Account"
+    }
+  ]
+}

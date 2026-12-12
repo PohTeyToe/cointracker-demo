@@ -1,0 +1,239 @@
+{
+ "runId": "payroll-4",
+ "lane": "payroll",
+ "site": "payroll",
+ "docId": "w2",
+ "asof": "2027-01-20",
+ "runIndex": 4,
+ "goal": "Get Maren Ellery's Form W-2 for tax year 2026 from her employer's payroll site.",
+ "model": "claude-sonnet-5-5",
+ "recordedAt": "2026-12-12T13:26:40.028Z",
+ "totalMs": 28191,
+ "outcome": "fetched",
+ "accepted": {
+  "file": "W2_2026_Ostlerworks.pdf",
+  "verdict": {
+   "outcome": "accept",
+   "headline": "All checks passed. Ready for your approval",
+   "checks": [
+    {
+     "id": "type",
+     "label": "Form type",
+     "status": "pass",
+     "detail": "Form W-2"
+    },
+    {
+     "id": "year",
+     "label": "Tax year",
+     "status": "pass",
+     "detail": "2026"
+    },
+    {
+     "id": "payer",
+     "label": "Issuer",
+     "status": "pass",
+     "detail": "Ostlerworks Robotics, Inc."
+    },
+    {
+     "id": "recipient",
+     "label": "Made out to",
+     "status": "pass",
+     "detail": "Maren Ellery"
+    },
+    {
+     "id": "id",
+     "label": "Employer EIN",
+     "status": "pass",
+     "detail": "ends 4410"
+    },
+    {
+     "id": "second",
+     "label": "Second source",
+     "status": "note",
+     "detail": "None. Synced deposits are take-home pay, not box 1 wages, so they cannot confirm it."
+    }
+   ],
+   "changes": [],
+   "basisGaps": []
+  },
+  "form": {
+   "formType": "W-2",
+   "taxYear": 2026,
+   "corrected": false,
+   "payer": "Ostlerworks Robotics, Inc.",
+   "recipient": "Maren Ellery",
+   "idLast4": "4410",
+   "boxes": {
+    "1": 148600,
+    "2": 24310
+   },
+   "daRows": [],
+   "lineCount": 9
+  }
+ },
+ "counts": {
+  "handoverByAgent": 1,
+  "guardBlocks": 0,
+  "rejectedDownloads": 0,
+  "acceptedDownloads": 1,
+  "doneRefused": 0,
+  "offSiteBlocked": 0
+ },
+ "steps": [
+  {
+   "n": 1,
+   "actor": "agent",
+   "url": "/sites/payroll",
+   "shot": "/run/payroll-4/01.jpg",
+   "ms": 2927,
+   "modelMs": 2774,
+   "at": 3723,
+   "action": {
+    "type": "handover"
+   },
+   "why": "Sign-in is needed with Maren's own work email and password, which I don't have.",
+   "result": "Your turn: the person signs in."
+  },
+  {
+   "n": 2,
+   "actor": "person",
+   "url": "/sites/payroll",
+   "shot": "/run/payroll-4/02.jpg",
+   "ms": 706,
+   "at": 4429,
+   "action": {
+    "type": "sign-in"
+   },
+   "why": "Typed the email and password and pressed Sign In.",
+   "result": "Site asked for a one-time code."
+  },
+  {
+   "n": 3,
+   "actor": "person",
+   "url": "/sites/payroll",
+   "shot": "/run/payroll-4/03.jpg",
+   "ms": 516,
+   "at": 4945,
+   "action": {
+    "type": "code"
+   },
+   "why": "Typed the 6-digit code from the text message and pressed Verify.",
+   "result": "Signed in. Browser handed back to the agent."
+  },
+  {
+   "n": 4,
+   "actor": "agent",
+   "url": "/sites/payroll",
+   "shot": "/run/payroll-4/04.jpg",
+   "ms": 4264,
+   "modelMs": 2882,
+   "at": 9218,
+   "action": {
+    "type": "click",
+    "ref": "e26"
+   },
+   "why": "Open Tax Documents to find the 2026 W-2.",
+   "result": "Clicked \"Tax Documents\". Now at /sites/payroll/tax-documents.",
+   "target": {
+    "text": "Tax Documents",
+    "row": "",
+    "href": "/sites/payroll/tax-documents"
+   }
+  },
+  {
+   "n": 5,
+   "actor": "agent",
+   "url": "/sites/payroll/tax-documents",
+   "shot": "/run/payroll-4/05.jpg",
+   "ms": 4558,
+   "modelMs": 3510,
+   "at": 13791,
+   "action": {
+    "type": "download",
+    "ref": "e59"
+   },
+   "why": "This is the tax year 2026 Form W-2 download.",
+   "result": "Downloaded W2_2026_Ostlerworks.pdf. Verifier: All checks passed. Ready for your approval.",
+   "target": {
+    "text": "Download PDF",
+    "row": "2026 | Form W-2 | 01/12/2027 | Download PDF",
+    "href": "/d/5282807b90.pdf"
+   },
+   "download": {
+    "file": "W2_2026_Ostlerworks.pdf",
+    "verdict": {
+     "outcome": "accept",
+     "headline": "All checks passed. Ready for your approval",
+     "checks": [
+      {
+       "id": "type",
+       "label": "Form type",
+       "status": "pass",
+       "detail": "Form W-2"
+      },
+      {
+       "id": "year",
+       "label": "Tax year",
+       "status": "pass",
+       "detail": "2026"
+      },
+      {
+       "id": "payer",
+       "label": "Issuer",
+       "status": "pass",
+       "detail": "Ostlerworks Robotics, Inc."
+      },
+      {
+       "id": "recipient",
+       "label": "Made out to",
+       "status": "pass",
+       "detail": "Maren Ellery"
+      },
+      {
+       "id": "id",
+       "label": "Employer EIN",
+       "status": "pass",
+       "detail": "ends 4410"
+      },
+      {
+       "id": "second",
+       "label": "Second source",
+       "status": "note",
+       "detail": "None. Synced deposits are take-home pay, not box 1 wages, so they cannot confirm it."
+      }
+     ],
+     "changes": [],
+     "basisGaps": []
+    },
+    "form": {
+     "formType": "W-2",
+     "taxYear": 2026,
+     "corrected": false,
+     "payer": "Ostlerworks Robotics, Inc.",
+     "recipient": "Maren Ellery",
+     "idLast4": "4410",
+     "boxes": {
+      "1": 148600,
+      "2": 24310
+     },
+     "daRows": [],
+     "lineCount": 9
+    }
+   }
+  },
+  {
+   "n": 6,
+   "actor": "agent",
+   "url": "/sites/payroll/tax-documents",
+   "shot": "/run/payroll-4/06.jpg",
+   "ms": 2908,
+   "modelMs": 2810,
+   "at": 16714,
+   "action": {
+    "type": "done"
+   },
+   "why": "The verifier accepted the 2026 Form W-2 for Maren Ellery from Ostlerworks Robotics.",
+   "result": "Finished. W2_2026_Ostlerworks.pdf passed the verifier."
+  }
+ ]
+}
