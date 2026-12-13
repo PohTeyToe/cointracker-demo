@@ -76,11 +76,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm test` and `npm run build` 
 - **A real posting date for tax-year-2026 1099s.** Not confirmed in Pub. 1099, so the page says "mid-February"; Feb 16 on the mock brokerage is made up.
 - **Any real site, OCR, filing, tax math.** Out of scope by design (see "What it doesn't claim" on the page).
 
-## Changed after review (2026-12-12)
+## Changes after the first build (2026-12-12)
 
-Two reviewers read the first build. What changed is listed in `REVIEW.md`. In short:
-
-- The verifier now needs each form's amounts (an empty W-2 or 1099-DA used to pass), matches whole recipient names, only takes the printed CORRECTED mark, reads every PDF page up to 50, and gives each blank basis its own reason.
-- All 35 runs were re-recorded with that verifier. Tallies are unchanged; timings and screenshots are new.
-- The CPA request was redrafted twice with `npm run draft`, never hand-edited. The first draft offered a "just reply yes" shortcut. My tightened prompt then produced "a plain yes is not enough", so I reworded the prompt and drafted once more.
-- The return now waits on the CPA settling the basis. Replays, date buttons and recording picks no longer change the Vault.
+- The verifier now needs each form's amounts (an empty W-2 or 1099-DA used to pass), matches whole recipient names, only takes the printed CORRECTED mark, reads every PDF page up to 50, and gives each blank basis its own reason. All 35 runs were recorded again with it. Tallies are unchanged; timings and screenshots are new.
+- The CPA request was drafted three times with `npm run draft`, never hand-edited. The first draft offered a "just reply yes" shortcut. My tightened prompt then produced "a plain yes is not enough", so I reworded the prompt and drafted once more.
