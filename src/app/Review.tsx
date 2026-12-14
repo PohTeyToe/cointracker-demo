@@ -8,8 +8,10 @@ type Props = { s: State; set: Dispatch<SetStateAction<State>> };
 
 export function Review({ s, set }: Props) {
   // Waiting cards first; decided ones after, folded.
+  // Waiting cards first, then decided ones; newest first within each, by the order the lanes finished.
   const ids = LANES.filter((l) => cardOf(s, l.id)).map((l) => l.id);
-  ids.sort((a, b) => Number(cardOf(s, a) !== 'pending') - Number(cardOf(s, b) !== 'pending'));
+  const decided = (id: LaneId) => Number(cardOf(s, id) !== 'pending');
+  ids.sort((a, b) => decided(a) - decided(b) || (s.lanes[b].doneSeq ?? 0) - (s.lanes[a].doneSeq ?? 0));
   if (!ids.length)
     return <p className="empty">Nothing to review yet. Each file the agent fetches lands here, checked, and waits for your yes.</p>;
   return (
@@ -47,7 +49,7 @@ function Card({ id, s, set }: { id: LaneId; s: State; set: Props['set'] }) {
   const showBody = !decided || expanded;
 
   return (
-    <article className={`card ${c === 'approved' ? 'is-approved' : ''}`} aria-label={`Approval card: ${doc.row}`}>
+    <article id={`card-${id}`} className={`card ${c === 'approved' ? 'is-approved' : ''}`} aria-label={`Approval card: ${doc.row}`}>
       <header className="card-head">
         <div>
           <h3>{isChange ? 'CORRECTED 1099-B from your brokerage' : doc.row}</h3>
@@ -124,12 +126,12 @@ function Card({ id, s, set }: { id: LaneId; s: State; set: Props['set'] }) {
               <tbody>
                 {verdict.basisGaps.map((g, i) => (
                   <tr key={i}>
-                    <td>{g.units} {g.asset}</td>
-                    <td>{g.acquired}</td>
-                    <td>{usd(g.proceeds)}</td>
-                    <td className="blank">blank</td>
-                    <td>{g.report ? usd(g.report.basis) : 'not in report'}</td>
-                    <td className="why">{GAP_TEXT[g.why]}</td>
+                    <td data-label="Sale">{g.units} {g.asset}</td>
+                    <td data-label="Bought">{g.acquired}</td>
+                    <td data-label="Proceeds">{usd(g.proceeds)}</td>
+                    <td data-label="Basis on 1099-DA" className="blank">blank</td>
+                    <td data-label="CoinTracker report">{g.report ? usd(g.report.basis) : 'not in report'}</td>
+                    <td data-label="Why blank" className="why">{GAP_TEXT[g.why]}</td>
                   </tr>
                 ))}
               </tbody>

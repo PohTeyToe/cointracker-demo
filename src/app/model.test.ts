@@ -1,6 +1,6 @@
 // Regression tests for review round 1 (C2, C5, C8, O4) on the page state.
 import { describe, expect, it } from 'vitest';
-import { advance, dateUnlocked, docRow, initialState, LANES, returnRow, runOf, today, withPos, type LaneId, type State } from './model';
+import { advance, blocked, dateUnlocked, docRow, initialState, LANES, returnRow, runOf, startDate, today, withPos, type LaneId, type State } from './model';
 
 const play = (s: State, id: LaneId) => ({ ...s, lanes: { ...s.lanes, [id]: withPos(s, id, runOf(s, id).steps.length) } });
 const approve = (s: State, ...ids: LaneId[]) => ({ ...s, cards: { ...s.cards, ...Object.fromEntries(ids.map((i) => [i, 'approved' as const])) } });
@@ -44,10 +44,72 @@ describe('C5 / O1 / O4: facts do not follow playback', () => {
   });
 });
 
+describe('Sequential playback: one site at a time', () => {
+  const run = (s: State, max = 200) => {
+    for (let i = 0; i < max && s.playing; i++) {
+      const held = LANES.find((l) => blocked(s, l.id));
+      s = held ? { ...s, lanes: { ...s.lanes, [held.id]: { ...s.lanes[held.id], handedBack: true } } } : advance(s);
+    }
+    return s;
+  };
+  it('starts only the first Jan 20 lane, and the others wait', () => {
+    const s = startDate(initialState(), 'jan');
+    expect(s.lanes.payroll.started).toBe(true);
+    expect(s.lanes.lender.started).toBe(false);
+    expect(docRow(s, '1098').status).toBe('To fetch');
+  });
+  it('holds at the payroll hand-over without starting the next site', () => {
+    let s = startDate(initialState(), 'jan');
+    s = advance(s);
+    expect(s).toBe(advance(s));
+    expect(s.playing).toBe(true);
+    expect(s.lanes['brokerage-jan'].started).toBe(false);
+  });
+  it('plays every Jan 20 lane to the end once handed back, then stops, and leaves Feb 16 alone', () => {
+    const s = run(startDate(initialState(), 'jan'));
+    expect(s.playing).toBe(false);
+    for (const l of LANES.filter((x) => x.date === 'jan')) expect(s.lanes[l.id].done).toBe(true);
+    expect(s.lanes['brokerage-feb'].started).toBe(false);
+    expect(s.focus).toBe('exchange');
+  });
+});
+
+describe('Codex 2026-12-13: only the lane on screen moves', () => {
+  it('replaying the lender during the payroll hand-over plays the lender, then the rest, then returns to payroll', () => {
+    let s = advance(startDate(initialState(), 'jan'));
+    expect(blocked(s, 'payroll')).toBe(true);
+    s = { ...s, focus: 'lender', lanes: { ...s.lanes, lender: { ...s.lanes.lender, variant: true } } };
+    s = { ...s, lanes: { ...s.lanes, lender: withPos(s, 'lender', 1) } };
+    for (let i = 0; i < 40 && s.playing && s.focus !== 'payroll'; i++) s = advance(s);
+    expect(s.lanes.payroll.pos).toBe(1);
+    expect(s.lanes.lender.done && s.lanes['brokerage-jan'].done && s.lanes.exchange.done).toBe(true);
+    // Back at payroll, still held: playback stays alive for the hand-back.
+    expect(s.focus).toBe('payroll');
+    expect(s.playing).toBe(true);
+  });
+  it('a lane of another date does not move while a different date is on screen', () => {
+    let s = startDate(initialState(), 'jan');
+    s = { ...s, view: 'feb', lanes: { ...s.lanes, 'brokerage-feb': withPos(s, 'brokerage-feb', 1) } };
+    s = advance(advance({ ...s, view: 'jan', focus: 'payroll' }));
+    expect(s.lanes['brokerage-feb'].pos).toBe(1);
+  });
+});
+
+describe('Codex 2026-12-13 round 2: newest first means finished last', () => {
+  it('records the order lanes first finish in', () => {
+    let s = initialState();
+    s = play(s, 'lender');
+    s = play(s, 'payroll');
+    expect(s.lanes.payroll.doneSeq).toBeGreaterThan(s.lanes.lender.doneSeq!);
+    s = play(s, 'lender');
+    expect(s.lanes.payroll.doneSeq).toBeGreaterThan(s.lanes.lender.doneSeq!);
+  });
+});
+
 describe('C8: playback can be paused', () => {
   it('advance does nothing while paused', () => {
     let s = initialState();
-    s = { ...s, lanes: { ...s.lanes, lender: withPos(s, 'lender', 1) }, playing: false };
+    s = { ...s, lanes: { ...s.lanes, lender: withPos(s, 'lender', 1) }, focus: 'lender', playing: false };
     expect(advance(s).lanes.lender.pos).toBe(1);
     expect(advance({ ...s, playing: true }).lanes.lender.pos).toBe(2);
   });

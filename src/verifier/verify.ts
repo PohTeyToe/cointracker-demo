@@ -18,6 +18,7 @@ export type ReportLot = { asset: string; units: number; acquired: string; basis:
 
 export type Context = {
   prior?: ParsedForm | null; // the copy already approved into the Vault, if any
+  priorLabel?: string; // how to name that copy; the page's checker compares with a fixed sample
   second?: SecondSource;
   report?: ReportLot[]; // CoinTracker report lots (mock), shown beside blank 1099-DA basis
 };
@@ -85,6 +86,10 @@ export function verify(form: ParsedForm, want: Expectation, ctx: Context = {}): 
     add('readable', 'Readable form', 'fail', 'No form type found in the text layer. Scanned or photographed forms are not supported.');
     return { outcome: 'reject', headline: 'Could not read a tax form in this file', checks, changes: [], basisGaps: [] };
   }
+  // Two forms in one file (say, two W-2s merged) would mix one person's name with another's amounts.
+  if (form.conflicts?.length)
+    add('single', 'One form', 'fail', `${form.conflicts.join(', ')} differ between parts of the file`,
+      `the file holds more than one form (${form.conflicts.join(', ')} differ)`);
 
   add(
     'type',
@@ -156,7 +161,7 @@ export function verify(form: ParsedForm, want: Expectation, ctx: Context = {}): 
   if (ctx.prior) {
     changes = diff(ctx.prior, form);
     if (changes.length === 0) {
-      add('version', 'Against the approved copy', 'fail', 'Same values as the copy already in the Vault. Nothing new.');
+      add('version', 'Against the approved copy', 'fail', `Same values as ${ctx.priorLabel ?? 'the copy already in the Vault'}. Nothing new.`);
       return { outcome: 'reject', headline: 'Rejected: identical to the approved copy', checks, changes, basisGaps: [] };
     }
     if (!form.corrected) {

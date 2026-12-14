@@ -8,18 +8,17 @@ Live: https://checklist-run.vercel.app. Source: https://github.com/PohTeyToe/coi
 
 ## What you see
 
-1. **Checklist.** One fictional household on its 2026 filing track. Row names are quoted from Nino's public filing page, plus the exchange's 1099-DA.
-2. **The run.** Four lanes, one per mock site, replaying a recorded run step by step: the screenshot (with the clicked element outlined), the action, the agent's own reason, what the harness and the verifier checked, and real timings.
-   - Payroll asks for a sign-in and a one-time code. The agent hands over. You click "I signed in" and the replay continues.
+1. **First screen: the run, playing.** A browser frame replays the recorded run on load, one site at a time, beside a checklist laid out like the card on Nino's public filing page (row names quoted from it, plus the exchange's 1099-DA). Rows move from To fetch to Agent fetching, Your turn, Not posted, Checked, and In Vault. Pause, Back and Next sit under the frame; with reduced motion on, nothing plays until you press Play.
+   - Payroll asks for a sign-in and a one-time code. The agent hands over and the row says "Your turn". Press "I signed in", or wait and the harness signs in, as it did in the recording.
    - Brokerage: 2026 forms are not posted yet. The lane goes to Waiting with a retry date. Not success, not failure.
-   - Lender: the agent takes the 2026 1098. On a harder version of the page with no dates, it takes last year's first, the verifier rejects it, and it takes the other one.
+   - Lender: the agent takes the 2026 1098. Flip "Dates hidden" to replay a harder version of the page with no dates: it takes last year's first, the verifier rejects it, and it takes the other one.
    - Exchange: the 1099-DA comes down with basis blank on two sales, so it goes to the CPA with the CoinTracker report figure beside each blank box and the reason each one is blank.
-   - Pause stops playback; Back or Next steps by hand and pauses it, so the screen holds still.
-3. **Review.** Every file lands on an approval card, newest pending first; decided cards fold up. Approve adds it to the Vault; Decline asks why.
+   - "Show the agent's reasoning" opens the step detail: the agent's own reason, what the harness and the verifier checked, real timings, and a picker for all five recordings.
+2. **Review.** Every file lands on an approval card, newest pending first; decided cards fold up. Approve adds it to the Vault; Decline asks why.
+3. **Check a PDF.** "Check a sample PDF yourself" on the first screen runs the verifier on last year's 1098 in one click. More samples, or drop in your own PDF; it is read in the tab and never uploaded.
 4. **Later dates.** Feb 16: the brokerage posts; proceeds are checked against synced sells. The return is Prepared only once all four forms are approved and the CPA has settled the 1099-DA basis. Mar 3 then opens: a CORRECTED 1099 appears, side-by-side review, and the prepared return goes stale. The date buttons only choose which run to show. What is in the Vault comes from what you approved, not from what you are watching.
 5. **CPA view.** The same rows from the CPA's side, the drafted missing-information request waiting for the CPA's OK, a simulated "records received" step that settles the basis, and the stale-return flag.
-6. **Try to break it.** The verifier runs in the browser on sample bad files or your own PDF.
-7. **Every recorded run**, with the tally per site, and **what it doesn't claim**.
+6. **What I decided**, **every recorded run** with the tally per site, and **how it works / what it doesn't claim / if this were real**.
 
 ## Real, mock, recorded
 
@@ -41,9 +40,9 @@ Live: https://checklist-run.vercel.app. Source: https://github.com/PohTeyToe/coi
 ```bash
 npm install
 npm run dev            # http://localhost:5173 ; mock sites at /sites/payroll etc.
-npm test               # vitest, 36 tests: verifier on the real sample PDFs, review regressions, page state model, harness guard
+npm test               # vitest, 44 tests: verifier on the real sample PDFs, review regressions, page state model, harness guard
 npm run build && npx vite preview --port 11000
-CHROME_PATH=... npm run check   # clicks the whole page at 1360px and 390px against the preview, fails on console errors or overflow
+CHROME_PATH=... npm run check   # clicks the whole page at 1440px and 390px (and checks reduced motion) against the preview, fails on console errors or overflow
 ```
 
 Re-recording (needs the Claude Code CLI signed in, and the dev or preview server on port 11000):
@@ -56,7 +55,7 @@ npm run draft                                   # redraft the CPA request
 
 GitHub Actions (`.github/workflows/ci.yml`) runs `npm test` and `npm run build` on every push. The page click-through (`npm run check`) needs a browser and a running preview, so it runs locally, not in CI.
 
-`CHROME_PATH` can point Playwright at an existing Chromium build. Deploys to Vercel as a static Vite app with no secrets (`vercel.json` rewrites `/sites/*`).
+`CHROME_PATH` can point Playwright at an existing Chromium build. Deploys to Vercel as a static Vite app with no secrets (`vercel.json` rewrites `/sites/*`). The page loads the Figtree font from Google Fonts.
 
 ## Layout
 
@@ -66,6 +65,12 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm test` and `npm run build` 
 - `src/app/` the demo page.
 - `scripts/` form generation and the CPA draft.
 - `data/` everything the page imports, plus `SOURCES.md`.
+
+## Changed 2026-12-13: the first screen
+
+The page used to open on paragraphs and a real/mock box. It now opens on the run itself, playing beside the checklist, with the PDF check one click away. The playback, verifier, tallies and recordings are unchanged; the Jan 20 lanes now play one after another instead of side by side, so the checklist fills one row at a time, and only the lane on screen moves.
+
+A code review of the rebuild found that a PDF holding two different W-2s passed with the first person's name and the second person's amounts. The verifier now rejects a file whose name, issuer, account, year, form type or any box differs between its parts ("One form"). Test: `src/verifier/review-1213.test.ts`.
 
 ## Cut from the brief, and why
 

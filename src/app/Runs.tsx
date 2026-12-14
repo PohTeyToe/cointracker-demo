@@ -57,7 +57,7 @@ export function Runs({ s, set, jump }: Props) {
   return (
     <div className="runs">
       <p className="fine">
-        Recorded {when} with {model} through the Claude Code CLI, one call per step. Five runs per site, every run kept.
+        Recorded {when} with {model} through the Claude Code CLI, one call per step. {Object.values(RUNS).flat().length} runs, {RUNS.payroll.length} per run set, every run kept.
       </p>
       {SETS.map(({ set: rs, lane, title, variant }) => {
         const runs = RUNS[rs];

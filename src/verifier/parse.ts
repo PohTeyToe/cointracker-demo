@@ -24,6 +24,8 @@ export type ParsedForm = {
   boxes: Record<string, number>;
   daRows: DaRow[];
   lineCount: number;
+  // Fields that appear more than once with different values: the file holds more than one form.
+  conflicts: string[];
 };
 
 const money = (s: string) => Number(s.replace(/[$,]/g, ''));
@@ -40,18 +42,22 @@ export function parseForm(lines: string[]): ParsedForm {
     boxes: {},
     daRows: [],
     lineCount: lines.length,
+    conflicts: [],
+  };
+  // The first value of a field wins; a later, different value is recorded as a conflict.
+  const once = <K extends 'formType' | 'taxYear' | 'payer' | 'recipient' | 'idLast4'>(k: K, v: ParsedForm[K], label: string) => {
+    if (out[k] === null) out[k] = v;
+    else if (out[k] !== v && !out.conflicts.includes(label)) out.conflicts.push(label);
   };
 
   for (const raw of lines) {
     const line = raw.replace(/\s+/g, ' ').trim();
-    if (!out.formType) {
-      if (/\bForm 1099-DA\b/.test(line)) out.formType = '1099-DA';
-      else if (/\bForm 1099-B\b/.test(line)) out.formType = '1099-B';
-      else if (/\bForm 1098\b/.test(line)) out.formType = '1098';
-      else if (/\bForm W-2\b/.test(line)) out.formType = 'W-2';
-    }
+    if (/\bForm 1099-DA\b/.test(line)) once('formType', '1099-DA', 'form type');
+    else if (/\bForm 1099-B\b/.test(line)) once('formType', '1099-B', 'form type');
+    else if (/\bForm 1098\b/.test(line)) once('formType', '1098', 'form type');
+    else if (/\bForm W-2\b/.test(line)) once('formType', 'W-2', 'form type');
     let m: RegExpMatchArray | null;
-    if (out.taxYear === null && (m = line.match(/^Tax year (\d{4})\b/))) out.taxYear = Number(m[1]);
+    if ((m = line.match(/^Tax year (\d{4})\b/))) once('taxYear', Number(m[1]), 'tax year');
     // The mark is a text run of its own that says exactly CORRECTED (the template prints it in a box).
     // The word anywhere else ("This is NOT CORRECTED") is not the mark, and makes the file ambiguous.
     if (/corrected/i.test(raw)) {
@@ -59,11 +65,16 @@ export function parseForm(lines: string[]): ParsedForm {
       else out.correctedUnclear = true;
     }
 
-    if (!out.payer && (m = line.match(/^(Employer|Lender|Payer|Broker):\s*(.+)$/))) out.payer = m[2].trim();
-    if (!out.recipient && (m = line.match(/^(Employee|Borrower|Borrowers|Recipient):\s*(.+)$/)))
-      out.recipient = m[2].trim();
-    if (!out.idLast4 && (m = line.match(/ending:?\s*(\d{4})\b/i))) out.idLast4 = m[1];
-    if ((m = line.match(/^Box (\w+)\b.*?\s(-?\$?[\d,]+\.\d{2})$/))) out.boxes[m[1].toLowerCase()] = money(m[2]);
+    if ((m = line.match(/^(Employer|Lender|Payer|Broker):\s*(.+)$/))) once('payer', m[2].trim(), 'issuer');
+    if ((m = line.match(/^(Employee|Borrower|Borrowers|Recipient):\s*(.+)$/))) once('recipient', m[2].trim(), 'name');
+    if ((m = line.match(/ending:?\s*(\d{4})\b/i))) once('idLast4', m[1], 'account');
+    if ((m = line.match(/^Box (\w+)\b.*?\s(-?\$?[\d,]+\.\d{2})$/))) {
+      const k = m[1].toLowerCase();
+      const v = money(m[2]);
+      if (out.boxes[k] !== undefined && out.boxes[k] !== v) {
+        if (!out.conflicts.includes(`box ${k}`)) out.conflicts.push(`box ${k}`);
+      } else out.boxes[k] = v;
+    }
     if (
       (m = line.match(
         /^([A-Z]{2,6}) ([\d.]+) (\d{2}\/\d{2}\/\d{4}) (\d{2}\/\d{2}\/\d{4}) \$([\d,]+\.\d{2})(?: \$([\d,]+\.\d{2}))?(?: (X))?$/,

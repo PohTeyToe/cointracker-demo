@@ -43,10 +43,10 @@ export function Cpa({ s, set }: Props) {
       note = 'The household has to sign in at the payroll site.';
     } else if (v.status === 'Declined' || v.status === 'Failed') {
       state = 'Needs a person';
-    } else {
-      state = 'Agent working';
-      if (v.status === 'To fetch') note = 'Not fetched yet.';
-    }
+    } else if (v.status === 'To fetch') {
+      state = 'Waiting';
+      note = 'Not fetched yet. The agent gets it on the next run.';
+    } else state = 'Agent working';
     rows.push({ name: d.row, state, note });
   }
   rows.push({ name: 'CoinTracker tax report', state: 'Done', note: 'Synced (mock figures).' });

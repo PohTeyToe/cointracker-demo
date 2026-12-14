@@ -27,3 +27,6 @@ export function CheckList({ checks }: { checks: Check[] }) {
 export const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 export const usd = (n: number | null | undefined) =>
   n === null || n === undefined ? 'blank' : '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// Scrolls glide, unless the visitor asked for reduced motion.
+export const smooth = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');

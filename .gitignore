@@ -7,4 +7,6 @@ harness/out/
 test-results/
 .playwright-cli/
 BRIEF.md
+PRODUCT.md
 REVIEW.md
+ISSUE_DRAFT.md

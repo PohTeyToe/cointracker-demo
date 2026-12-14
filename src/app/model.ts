@@ -12,9 +12,9 @@ const ALL_RUNS = Object.values(files);
 
 export type DateId = 'jan' | 'feb' | 'mar';
 export const DATES: { id: DateId; iso: string; label: string; what: string }[] = [
-  { id: 'jan', iso: '2027-01-20', label: 'Jan 20', what: 'First run: four sites' },
-  { id: 'feb', iso: '2027-02-16', label: 'Feb 16', what: 'Brokerage posts the 1099' },
-  { id: 'mar', iso: '2027-03-03', label: 'Mar 3', what: 'A CORRECTED 1099 appears' },
+  { id: 'jan', iso: '2027-01-20', label: 'Jan 20', what: 'four sites' },
+  { id: 'feb', iso: '2027-02-16', label: 'Feb 16', what: '1099 posts' },
+  { id: 'mar', iso: '2027-03-03', label: 'Mar 3', what: 'a correction' },
 ];
 
 export type LaneId = 'payroll' | 'brokerage-jan' | 'lender' | 'exchange' | 'brokerage-feb' | 'brokerage-mar';
@@ -50,6 +50,7 @@ export type LaneState = {
   done: boolean;
   factRun?: number;
   factVariant?: boolean;
+  doneSeq?: number; // order in which lanes first finished, for "newest first"
 };
 export type State = {
   view: DateId; // which date's run is on screen; not the simulated "today"
@@ -89,7 +90,8 @@ export function withPos(s: State, id: LaneId, pos: number): LaneState {
   const len = runOf(s, id).steps.length;
   const p = Math.max(1, Math.min(pos, len));
   const reached = p >= len && !ls.done;
-  return { ...ls, started: true, pos: p, ...(reached ? { done: true, factRun: ls.run, factVariant: ls.variant } : {}) };
+  const seq = 1 + Math.max(0, ...LANES.map((l) => s.lanes[l.id].doneSeq ?? 0));
+  return { ...ls, started: true, pos: p, ...(reached ? { done: true, factRun: ls.run, factVariant: ls.variant, doneSeq: seq } : {}) };
 }
 
 export const atEnd = (s: State, id: LaneId) => s.lanes[id].started && s.lanes[id].pos >= runOf(s, id).steps.length;
@@ -99,18 +101,30 @@ export const blocked = (s: State, id: LaneId) => {
   return ls.started && !ls.handedBack && ls.pos > 0 && isHandover(runOf(s, id).steps[ls.pos - 1]);
 };
 
+// Start a date's run: its first lane plays, the rest follow one site at a time (see advance).
+export function startDate(p: State, d: DateId): State {
+  const first = LANES.find((x) => x.date === d)!.id;
+  return { ...p, view: d, playing: true, focus: first, lanes: { ...p.lanes, [first]: withPos(p, first, 1) } };
+}
+
+// One tick of playback. Only the lane on screen moves, so nothing runs out of sight.
+// - The focused lane steps forward, unless it is held at a hand-over (the visitor or the page hands it back).
+// - When it has finished, the next unstarted lane of the date on screen starts and takes the focus,
+//   so the checklist fills one site at a time; then any lane of that date left part-way gets the focus.
+// - When nothing is left, playback stops.
 export function advance(p: State): State {
   if (!p.playing) return p;
-  let changed = false;
-  const lanes = { ...p.lanes };
-  for (const l of LANES) {
-    if (lanes[l.id].started && !atEnd(p, l.id) && !blocked(p, l.id)) {
-      lanes[l.id] = withPos(p, l.id, p.lanes[l.id].pos + 1);
-      changed = true;
-    }
+  const f = p.focus;
+  if (laneById(f).date === p.view && p.lanes[f].started && !atEnd(p, f)) {
+    if (blocked(p, f)) return p;
+    return { ...p, lanes: { ...p.lanes, [f]: withPos(p, f, p.lanes[f].pos + 1) } };
   }
-  if (!changed) return { ...p, playing: false };
-  return { ...p, lanes };
+  const view = LANES.filter((l) => l.date === p.view);
+  const next = view.find((l) => !p.lanes[l.id].started);
+  if (next) return { ...p, focus: next.id, lanes: { ...p.lanes, [next.id]: withPos(p, next.id, 1) } };
+  const left = view.find((l) => p.lanes[l.id].started && !atEnd(p, l.id));
+  if (left) return { ...p, focus: left.id };
+  return { ...p, playing: false };
 }
 
 export const done = (s: State, id: LaneId) => s.lanes[id].done;
